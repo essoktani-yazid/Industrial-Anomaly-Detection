@@ -49,7 +49,7 @@ export function Compare({src,cam}:{src:string,cam?:string|null}){
     <img src={src} alt="Tuile originale"/>
     {cam&&<>
       <img src={cam} alt="Superposition Grad-CAM" style={{clipPath:'inset(0 0 0 '+pos+'%)'}}/>
-      <span className="label-left">Original</span><span className="label-right">Grad-CAM</span>
+      {pos>24&&<span className="label-left">Original</span>}{pos<76&&<span className="label-right">Grad-CAM</span>}
       <div className="rule" style={{left:pos+'%'}}><ChevronsLeftRight size={17}/></div>
       <input aria-label="Comparer l’original et Grad-CAM" type="range" min={0} max={100} value={pos} onChange={e=>set(+e.target.value)}/>
     </>}

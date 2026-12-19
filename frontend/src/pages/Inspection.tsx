@@ -45,7 +45,7 @@ export function Inspect({sampleId}:{sampleId?:string}){
       body.append('file',file)
       const data=await api<{id:number}>('/predict',{method:'POST',body})
       sessionStorage.setItem('last',String(data.id))
-      if(location.hash.startsWith('#inspection'))location.hash='resultats/'+data.id
+      if(location.hash===(sampleId?'#inspection/'+sampleId:'#inspection'))location.hash='resultats/'+data.id
     }catch(e){fail((e as Error).message)}
     finally{work(false)}
   }
@@ -81,7 +81,7 @@ export function Inspect({sampleId}:{sampleId?:string}){
 
 function Review({data}:{data:Detail}){
   const [status,set]=useState(data.feedback_status||'correct')
-  const [truth,correct]=useState(data.feedback_true_class||'')
+  const [truth,correct]=useState(data.feedback_status==='incorrect'?data.feedback_true_class||'':'')
   const [comment,write]=useState(data.feedback_comment||'')
   const [state,update]=useState(data.feedback_status?'Avis enregistré':'')
   const [busy,sending]=useState(false)
@@ -109,7 +109,7 @@ function Review({data}:{data:Detail}){
 }
 
 export function Results({id}:{id:string|null}){
-  if(!id)return <div className="empty">Aucune inspection sélectionnée.<Start/><a href="#historique">Parcourir l’historique</a></div>
+  if(!id||!/^[1-9]\d*$/.test(id))return <div className="empty">Aucune inspection sélectionnée.<Start/><a href="#historique">Parcourir l’historique</a></div>
   return <Report id={Number(id)}/>
 }
 
@@ -131,8 +131,8 @@ function Report({id}:{id:number}){
         <div className="paired"><Badge value={r.predicted_class}/><small>{r.total_processing_time_ms.toFixed(1).replace('.',',')} ms au total</small></div>
         <div className="score"><span>Confiance du modèle</span><strong>{percent(r.confidence)}</strong></div>
         <div className="track"><div style={{width:r.confidence*100+'%'}}/></div>
-        <p>{r.message||'Analyse archivée. Interprétation à confirmer par un opérateur.'}</p>
-        {r.confidence<.85&&<p className="warning">Prédiction incertaine · vérification humaine recommandée.</p>}
+        <p className={r.confidence<.85?"warning":undefined}>{r.message||'Analyse archivée. Interprétation à confirmer par un opérateur.'}</p>
+
         <h3>Probabilités par classe</h3>
         <div className="bars"><ResponsiveContainer width="100%" height={128}><BarChart data={r.top_3} layout="vertical" margin={{left:0,right:68}}>
           <XAxis type="number" domain={[0,100]} hide/>
@@ -145,7 +145,7 @@ function Report({id}:{id:number}){
         <small>Inférence en {r.inference_time_ms.toFixed(1).replace('.',',')} ms · Score softmax non calibré</small>
       </section>
     </div>
-    <p className="notice">Deux défauts critiques sur 21 ont été classés comme normaux lors du test de ResNet-18. Confirmez le résultat par un contrôle visuel.</p>
+    <p className="notice">Une pièce classée normale peut présenter une cassure. Confirmez le résultat par un contrôle visuel. <a href="#modele">Examiner les erreurs du modèle</a></p>
     <Review data={r}/>
   </>
 }
