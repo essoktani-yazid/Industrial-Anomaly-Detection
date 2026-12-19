@@ -1,0 +1,87 @@
+.model .heading {margin-bottom:22px}
+.model .switch,.lab-context,.network,.lab-nav,.reference,.cell-readout {
+  display:flex; align-items:center; gap:10px; font-size:13px
+}
+.model .switch {padding:4px; gap:3px; border:1px solid var(--line); background:var(--surface); border-radius:11px}
+.model .switch button,.model .lab-nav button {
+  font-size:13px; min-height:37px; padding:9px 15px; color:var(--body); border:0; background:transparent; box-shadow:none
+}
+.model .switch button:hover,.model .lab-nav button:hover {background:var(--grid)}
+.model .switch button[aria-pressed=true] {background:var(--soft);color:var(--hover)}
+.lab-context {justify-content:space-between; margin-bottom:10px; color:var(--meta)}
+.model .network {display:inline-flex; flex-shrink:0; gap:7px; font-weight:600; color:var(--body)}
+.network i {width:9px; height:9px; border-radius:2px}
+.model .lab-kpis strong {margin-top:7px;font-size:clamp(24px,2.3vw,32px)}
+.model .lab-kpis small,.reference {margin-top:10px; color:var(--meta)}
+.model .reference {flex-wrap:wrap; gap:2px 12px; min-height:28px}
+.model .reference span {min-height:0; font-size:12px; font-weight:400}
+.reference b {white-space:nowrap; color:var(--body)}
+.model .lab-nav {margin:26px 0 14px; gap:8px; flex-wrap:wrap}
+.model .lab-nav button {border-radius:9px; gap:8px; min-height:42px}
+.model .lab-nav button[aria-pressed=true] {background:var(--accent); color:white}
+.model .lab-head {margin-bottom:20px}
+.model .lab-head h2 {margin:0}
+.model .lab-split {grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:36px; align-items:center}
+.model .lab-summary {padding:0 0 0 28px; border-left:1px solid var(--line)}
+.lab-summary article+article {margin-top:15px; border-top:1px solid var(--line); padding-top:15px}
+.lab-summary small,.play-result small {margin-top:6px; font-size:12px}
+.metric-list {display:grid; grid-template-columns:repeat(3,1fr); gap:6px; color:var(--meta); font-size:12px; margin-top:10px}
+.metric-list b {display:block; font-size:17px; color:var(--ink); white-space:nowrap}
+.model .matrix {text-align:center; margin-top:10px; table-layout:fixed; white-space:normal}
+.model .matrix th {color:var(--body); font-size:12px; letter-spacing:0; text-transform:none; padding:5px 0; background:none; border:0}
+.model .matrix th:first-child {text-align:left}
+.model .matrix td {padding:3px; border:0}
+.model .matrix button {padding:8px 0; width:100%; font-size:14px; background:var(--paper); border:1px solid transparent; box-shadow:none; color:var(--meta)}
+.model .matrix .hit {background:var(--soft); color:var(--hover)}
+.model .matrix .miss {background:var(--superficial-bg); color:var(--superficial)}
+.model .matrix button:hover,.model .matrix button[aria-pressed=true] {border-color:var(--accent)}
+.model .cell-readout {flex-wrap:wrap; margin-top:20px; padding:14px 18px; border-radius:9px; background:var(--paper); color:var(--body); gap:6px 24px}
+.model .cell-readout b {color:var(--ink)}
+.model .lab-notes {margin-top:24px}
+.model details {border-bottom:1px solid var(--line); padding:16px 0; font-size:14px}
+.model summary {font-weight:600; color:var(--body); cursor:pointer}
+.model summary:hover {color:var(--accent)}
+.model details p {max-width:90ch}
+.model details .paired {max-width:540px; margin-bottom:10px}
+.plot-scroll {overflow:auto; margin-bottom:12px}
+.plot-scroll svg {width:100%; display:block; overflow:hidden}
+.plot-scroll svg.zoom {width:160%; min-width:650px}
+.epoch {font-weight:600; display:grid; gap:10px; font-size:14px}
+.epoch input {width:100%; accent-color:var(--accent); margin:0}
+.best {margin-top:18px; padding-top:16px; border-top:1px solid var(--line)}
+.best p,.play-intro p {font-size:14px; margin:7px 0 12px}
+.model .lab-drop {min-height:145px}
+.lab-drop strong {overflow-wrap:anywhere; max-width:100%}
+.lab-drop img {width:100%; height:160px; object-fit:contain}
+.model .samples {margin:13px 0}
+.model .samples button {display:block; padding:5px; width:100%; font-size:12px}
+.model .samples img {height:60px}
+.play-result {margin-top:15px; border-top:1px solid var(--line); padding-top:14px}
+.lab-score {display:grid; grid-template-columns:128px 1fr 70px; align-items:center; gap:8px; font-size:13px; color:var(--body); margin-top:9px}
+.lab-score b {text-align:right}
+@media(max-width:960px){
+  .model .lab-split {grid-template-columns:1fr; gap:24px}
+  .model .lab-summary {border:0; padding:0}
+  .model .lab-nav {gap:6px}
+  .lab-panel .grid.columns {gap:23px}
+}
+@media(max-width:720px){
+  .model .lab-nav {display:grid;grid-template-columns:1fr 1fr; margin:18px 0 12px; gap:3px}
+  .model .lab-nav button,.model .switch button {width:100%;padding:8px 3px; font-size:12px; gap:6px}
+  .model .switch {width:100%}
+  .model .switch button {font-size:11px}
+  .model .lab-nav button {justify-content:flex-start; padding-left:10px}
+  .model .lab-kpis strong {font-size:22px}
+  .reference,.model .reference span {font-size:11px}
+  .model .lab-kpis small {font-size:11px}
+  .metric-list b {font-size:14px}
+  .model .matrix button,.model .matrix th {font-size:11px}
+  .model .matrix td {padding:2px}
+  .model .lab-panel {padding:16px}
+  .model .lab-head select {width:100%}
+  .model .lab-score {font-size:12px; grid-template-columns:110px 1fr 60px}
+}
+@media(max-width:370px){
+  .model .lab-nav button {padding-left:4px; font-size:11px}
+  .model .matrix th,.model .matrix button {font-size:10px}
+}

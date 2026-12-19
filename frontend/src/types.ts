@@ -37,14 +37,29 @@ interface Metrics {
   macro_f1:number
   critical_recall:number
   confusion_matrix:number[][]
+  per_class_report:Record<Label,Record<Score,number>&{support:number}>
 }
 export interface Model {
   framework:string
-  architecture:string
+  architecture:ModelKey
+  comparison_available:boolean
   ai_notice:string
   limitations:string[]
   mapping_note:string
+  inference_time_ms_cpu:number|null
+  preprocessing:{spatial_resolution:string,normalization:{mean:number[],std:number[]}}
   dataset_summary:{total_images_used:number,split_sizes:{train:number,val:number,test:number},target_class_counts:Record<Label,number>}
   classes:{name:Label,display_name:string,source_folders:string[]}[]
-  models:Record<string,{architecture_label:string,test_metrics:Metrics,inference_time_ms_cpu:number}>
+  models:Record<ModelKey,Experiment>
+}
+export type ModelKey = 'baseline_cnn'|'resnet18_improved'
+export type Comparison = Record<ModelKey, Pick<Detail, 'top_3'|'predicted_class'|'confidence'|'inference_time_ms'>>
+export type Score = 'precision'|'recall'|'f1_score'
+export type Series = 'train_loss'|'val_loss'|'val_acc'|'val_macro_f1'
+export interface Experiment {
+  architecture_label:string
+  test_metrics: Metrics
+  inference_time_ms_cpu:number
+  training_meta:{best_epoch:number,best_val_macro_f1:number,epochs_trained:number}
+  history?:Record<Series,number[]>
 }

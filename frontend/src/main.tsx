@@ -3,7 +3,8 @@ import {createRoot} from 'react-dom/client'
 import {api} from './services/api'
 import {Home} from './pages/Home'
 import {Inspect,Results} from './pages/Inspection'
-import {Dashboard,Log,ModelPage} from './pages/Monitoring'
+import {ModelPage} from './pages/ModelLab'
+import {Dashboard,Log} from './pages/Monitoring'
 import './styles/theme.css'
 import './style.css'
 
@@ -46,7 +47,7 @@ function App() {
     </div></header>
     <main className="shell" key={route}>
       {active==='inspection'?<Inspect sampleId={id}/>:active==='resultats'?<Results id={id||sessionStorage.getItem('last')}/>:
-       active==='tableau'?<Dashboard/>:active==='historique'?<Log/>:active==='modele'?<ModelPage/>:<Home/>}
+       active==='tableau'?<Dashboard/>:active==='historique'?<Log initial={id}/>:active==='modele'?<ModelPage/>:<Home/>}
     </main>
     <footer className="shell"><span>TileVision AI · ENSET Mohammedia</span><span>Aide à l’inspection par IA · Validation humaine nécessaire</span></footer>
   </>
