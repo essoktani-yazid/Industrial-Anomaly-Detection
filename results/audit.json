@@ -2,10 +2,95 @@
   "torch": "2.15.0",
   "seed": 42,
   "test_size": 202,
+  "partitions": {
+    "train": {
+      "etat_normal": 666,
+      "defaut_superficiel": 174,
+      "defaut_critique": 100
+    },
+    "val": {
+      "etat_normal": 143,
+      "defaut_superficiel": 38,
+      "defaut_critique": 21
+    },
+    "test": {
+      "etat_normal": 143,
+      "defaut_superficiel": 38,
+      "defaut_critique": 21
+    }
+  },
+  "unique_files": 1344,
+  "batch_size": 32,
+  "similarity": {
+    "unique_decoded": 1344,
+    "coarse_pairs": 431,
+    "flagged_pairs": 89,
+    "flagged_test_images": 41,
+    "criterion": "Pearson > 0.99 at 32x32 and > 0.50 on high-pass residuals at 224x224",
+    "scope": "Exploratory only. Physical identity cannot be inferred."
+  },
+  "sensitivity": {
+    "baseline_cnn": {
+      "size": 161,
+      "correct": 117,
+      "confusion_matrix": [
+        [
+          117,
+          0,
+          0
+        ],
+        [
+          28,
+          0,
+          0
+        ],
+        [
+          16,
+          0,
+          0
+        ]
+      ],
+      "accuracy": 0.7267,
+      "macro_f1": 0.2806,
+      "critical_support": 16,
+      "critical_recall": 0.0
+    },
+    "resnet18_improved": {
+      "size": 161,
+      "correct": 157,
+      "confusion_matrix": [
+        [
+          117,
+          0,
+          0
+        ],
+        [
+          1,
+          26,
+          1
+        ],
+        [
+          2,
+          0,
+          14
+        ]
+      ],
+      "accuracy": 0.9752,
+      "macro_f1": 0.9512,
+      "critical_support": 16,
+      "critical_recall": 0.875
+    }
+  },
   "baseline_cnn": {
+    "loss": 0.7871,
     "accuracy": 0.7079,
     "macro_f1": 0.2763,
+    "weighted_f1": 0.5869,
+    "macro_precision": 0.236,
+    "macro_recall": 0.3333,
     "critical_recall": 0.0,
+    "critical_precision": 0.0,
+    "critical_f1": 0.0,
     "confusion_matrix": [
       [
         143,
@@ -43,12 +128,19 @@
         "support": 21
       }
     },
+    "validation_macro_f1": 0.2763,
     "sha256": "7b26758f309e8abef26fb1dc07bd5848af874f2bfaff4149e10f757095600b79"
   },
   "resnet18_improved": {
+    "loss": 0.156,
     "accuracy": 0.9752,
     "macro_f1": 0.9573,
+    "weighted_f1": 0.9749,
+    "macro_precision": 0.9743,
+    "macro_recall": 0.9419,
     "critical_recall": 0.9048,
+    "critical_precision": 0.95,
+    "critical_f1": 0.9268,
     "confusion_matrix": [
       [
         143,
@@ -86,6 +178,7 @@
         "support": 21
       }
     },
+    "validation_macro_f1": 0.9621,
     "sha256": "e4dc4dea19b39c670d26f258d246106e835b49200888641fa2752ed22d60190f"
   },
   "errors": [

@@ -9,7 +9,7 @@ Ce script :
    - etat_normal
    - defaut_superficiel
    - defaut_critique
-4. Réalise un split stratifié reproductible (seed=42) train / val / test sans fuite.
+4. Réalise un split stratifié reproductible (seed=42) train / val / test avec contrôle des doublons exacts.
 5. Entraîne :
    - Modèle de référence : BaselineCNN (CNN léger from scratch)
    - Modèle amélioré : ResNet-18 pré-entraîné (Transfer Learning, fine-tuning,
@@ -78,7 +78,7 @@ LOCAL_CACHE_GLOB = Path.home() / ".cache" / "kagglehub" / "datasets" / "alex000k
 
 
 def set_global_seed(seed: int = SEED) -> None:
-    """Fixe les graines aléatoires pour garantir la reproductibilité complète."""
+    """Fixe les graines aléatoires pour faciliter la reproduction des expériences."""
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
@@ -233,8 +233,8 @@ def make_stratified_splits(
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """
     Split stratifié 70% train / 15% validation / 15% test sur les 6 sous-catégories
-    brutes (`raw_category`), assurant la proportionnalité de chaque défaut physique
-    et des 3 classes cibles sans aucune fuite de données.
+    brutes (`raw_category`), avec proportions approchées par arrondi.
+    Les identifiants des pièces physiques ne sont pas disponibles.
     """
     train_df, temp_df = train_test_split(
         df,
@@ -249,6 +249,8 @@ def make_stratified_splits(
         stratify=temp_df["raw_category"],
     )
 
+    if not df["md5"].is_unique:
+        raise ValueError("Fichiers identiques dans les données avant partitionnement")
     # Contrôle strict d'absence de chevauchement entre les ensembles
     train_paths = set(train_df["filepath"])
     val_paths = set(val_df["filepath"])
@@ -977,6 +979,8 @@ def main() -> None:
         "framework": "PyTorch",
         "pytorch_version": torch.__version__,
         "training_device": str(device),
+        "batch_size": args.batch_size,
+        "warmup_epochs": args.warmup_epochs,
         "best_model_file": "models/best_model.pth",
         "baseline_model_file": "models/baseline_model.pth",
         "active_architecture": "resnet18_improved",
@@ -1002,12 +1006,14 @@ def main() -> None:
             "baseline_cnn": {
                 "architecture_label": "BaselineCNN (3 blocs Conv2d-BatchNorm-ReLU-MaxPool + MLP)",
                 "training_meta": baseline_meta,
+                "history": baseline_hist,
                 "inference_time_ms_cpu": baseline_cpu_ms,
                 "test_metrics": {k: v for k, v in baseline_test.items() if k not in {"y_true", "y_pred"}},
             },
             "resnet18_improved": {
                 "architecture_label": "ResNet-18 pré-entraîné ImageNet + tête Dropout(0.4/0.3) + Loss pondérée",
                 "training_meta": improved_meta,
+                "history": improved_hist,
                 "inference_time_ms_cpu": improved_cpu_ms,
                 "test_metrics": {k: v for k, v in improved_test.items() if k not in {"y_true", "y_pred"}},
             },
