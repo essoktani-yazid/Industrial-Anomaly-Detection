@@ -187,7 +187,7 @@ for x, y, label, desc in [
     text(x+16, y+15, 192, label, 21, "accent" if x == 366 else "ink", True)
     text(x+16, y+51, 192, desc, 15, "body")
 text(48, 370, 864, "Après l’analyse, l’API enregistre les scores et les aperçus dans une transaction SQLite.", 17, "body")
-takeaway("GET /health       GET /model-info       POST /predict       GET /history       GET /stats")
+takeaway("GET /health     GET /model-info     POST /predict     POST /compare     GET /history")
 
 
 page("Interface", "De la prédiction à la vérification visuelle")
@@ -222,11 +222,11 @@ for idx, (key, label) in enumerate([("baseline_cnn", "BaselineCNN"), ("resnet18_
 takeaway("BaselineCNN prédit toujours « normal ». ResNet-18 repère 19 défauts critiques sur 21.")
 
 
-page("Démonstration", "Retrouver une inspection et son diagnostic")
-picture("docs/screenshots/05-history.png", 48, 117, 541, 354, border=True)
+page("Démonstration", "Comparer les prédictions dans le Model Lab")
+picture("docs/screenshots/06-playground.png", 48, 117, 541, 354, border=True)
 note(622, 132, 290, "01   Importer", "Démarrer FastAPI et React. Analyser la pièce normale du fichier exemple_2.jpg.")
-note(622, 250, 290, "02   Comparer", "Examiner la cassure dans exemple_1.jpg avec Grad-CAM et enregistrer un avis.")
-note(622, 370, 290, "03   Vérifier", "Filtrer le tableau, exporter le CSV puis tester le rejet d’un JPEG corrompu.")
+note(622, 250, 290, "02   Comparer", "Ouvrir le Playground et comparer les réseaux sur la cassure exemple_1.jpg.")
+note(622, 370, 290, "03   Vérifier", "Retrouver l’inspection, exporter le CSV et tester le rejet d’un JPEG corrompu.")
 
 
 page("Limites et perspectives", "Deux cassures ont échappé au modèle")
@@ -240,8 +240,8 @@ for i, entry in enumerate(failures):
         path = (Path("results/errors") / entry["filename"]).with_suffix(ext)
         picture(path, 48+234*j, y, 226, 104)
     text(48, y+105, 465, f"Cas {'AB'[i]}     /     Score « normal » de {number(entry['confidence'], True)}", 13, "body")
-note(557, 131, 355, "Valider sur de nouveaux lots", "Tester d’autres éclairages et caméras avec une gravité annotée par des spécialistes.")
-note(557, 266, 355, "Évaluer les seuils d’alerte", "Calibrer les scores sur la validation et mesurer le risque d’erreur sur de nouvelles pièces.")
+note(557, 131, 355, "Valider sur de nouveaux lots", "41 photos de test sont proches d’autres partitions. Il faut séparer les pièces et les lots.")
+note(557, 266, 355, "Analyse exploratoire", "Sur les 161 autres photos, le réseau détecte 14 cas critiques sur 16. Les scores restent à calibrer.")
 takeaway("La décision exige un contrôle humain. Le prototype ne certifie pas la conformité d’une pièce.")
 
 

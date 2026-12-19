@@ -3,313 +3,484 @@
 <head>
 <meta charset="utf-8">
 <meta name="author" content="Imane Mekkaoui, Yazid Essoktani, Ahmed Douyry">
-<title>TileVision AI — Classification intelligente des anomalies industrielles</title>
+<title>TileVision AI — Rapport Projet 3 : Classification d'anomalies industrielles</title>
 <link rel="stylesheet" href="../frontend/src/styles/theme.css">
 <style>
 @page {size:A4; margin:0}
+:root {font-variant-numeric:normal}
 * {box-sizing:border-box}
 body {
-  counter-reset:sheet; margin:0; color:var(--body); font-size:10.6pt; line-height:1.51;
+  counter-reset:sheet; margin:0; color:var(--body); font-size:10.1pt; line-height:1.5;
   print-color-adjust:exact; -webkit-print-color-adjust:exact;
 }
 section {
-  width:210mm; height:296.8mm; margin:auto; padding:14mm 18mm 19mm; position:relative;
+  width:210mm; height:296.8mm; margin:auto; padding:13mm 17mm 18mm; position:relative;
   counter-increment:sheet; background:var(--surface); break-after:page;
 }
 section:last-of-type {break-after:auto}
 section::after {
-  content:"ENSET Mohammedia    /    Master SDIA"; position:absolute; bottom:9mm; left:18mm; right:18mm;
-  border-top:1px solid var(--line); padding-top:3.5mm; color:var(--meta); font-size:9pt;
+  content:"ENSET Mohammedia · Université Hassan II de Casablanca · Master SDIA";
+  position:absolute; bottom:8.5mm; left:17mm; right:17mm;
+  border-top:1px solid var(--line); padding-top:3mm; color:var(--meta); font-size:8.6pt;
 }
 section::before {
-  content:counter(sheet,decimal-leading-zero); position:absolute; bottom:9mm; right:18mm;
-  font-size:9pt; font-weight:600; color:var(--ink);
+  content:counter(sheet,decimal-leading-zero) " / 12";
+  position:absolute; bottom:8.5mm; right:17mm;
+  font-size:8.6pt; font-weight:600; color:var(--accent);
 }
 header {
-  display:flex; justify-content:space-between; align-items:center; font-size:9pt;
-  color:var(--meta); border-bottom:1px solid var(--line); padding-bottom:11px;
+  display:flex; justify-content:space-between; align-items:center; font-size:8.8pt;
+  color:var(--meta); border-bottom:1.5px solid var(--line); padding-bottom:8px; margin-bottom:12px;
 }
-header::before {content:"TileVision AI"; font-weight:600; color:var(--ink); letter-spacing:-.02em; font-size:11pt}
+.hdr-left {display:flex; align-items:center; gap:9px; font-weight:600; color:var(--ink); font-size:10pt}
+.hdr-left img {height:22px; width:auto; display:inline-block}
 h1,h2,h3 {margin:0; text-wrap:balance}
-h1 {font-size:25pt; margin:26px 0 17px}
-h2 {font-size:16pt; margin:22px 0 10px}
-h3 {font-size:12pt; margin:16px 0 6px}
+h1 {font-size:21pt; margin:14px 0 10px; color:var(--ink)}
+h2 {font-size:13.8pt; margin:15px 0 7px; color:var(--hover)}
+h3 {font-size:11.2pt; margin:12px 0 5px; color:var(--ink)}
 b,strong {color:var(--ink)}
-p {margin:11px 0; text-wrap:pretty}
-.lead {font-size:12.2pt; color:var(--ink); line-height:1.46; margin:12px 0 17px}
-figure {margin:20px 0}
-figcaption,small {font-size:9pt; line-height:1.45; color:var(--meta); display:block; margin:8px 0}
+p {margin:8px 0; text-align:justify; text-justify:inter-word; hyphens:auto}
+.lead {font-size:11.1pt; color:var(--ink); line-height:1.45; margin:8px 0 12px; text-align:justify; text-justify:inter-word}
+figure {margin:11px 0}
+figcaption,small {font-size:8.6pt; line-height:1.42; color:var(--meta); display:block; margin:5px 0; text-align:justify}
+figcaption.center {text-align:center}
 img {width:100%; display:block}
-.screen {border:1px solid var(--line); border-radius:8px}
-aside {margin:20px 0; padding:3px 0 3px 16px; border-left:2px solid var(--accent); color:var(--body)}
-aside b {display:inline-block; margin-bottom:3px}
-table {width:100%; border-collapse:collapse; margin:17px 0; font-size:10pt}
-td,th {text-align:left; padding:10px; border-bottom:1px solid var(--line)}
-td:first-child {font-weight:600; color:var(--ink); min-width:148px}
-th {background:var(--paper); color:var(--body); font-size:9pt}
+.screen {border:1px solid var(--line); border-radius:8px; box-shadow:0 3px 10px rgba(15,23,42,.04)}
+aside {
+  margin:11px 0; padding:8px 13px; border-left:3px solid var(--accent);
+  background:var(--soft); border-radius:0 8px 8px 0; color:var(--body);
+  text-align:justify; text-justify:inter-word; font-size:9.6pt;
+}
+aside.caution {border-left-color:var(--critical); background:#fef2f2; color:#7f1d1d}
+aside b {display:inline-block; margin-bottom:2px}
+table {width:100%; border-collapse:collapse; margin:11px 0; font-size:9.4pt}
+td,th {text-align:left; padding:7.5px 9px; border-bottom:1px solid var(--line); vertical-align:top}
+td {text-align:justify}
+td:first-child {font-weight:600; color:var(--ink); min-width:128px; text-align:left}
+th {background:var(--soft); color:var(--ink); font-size:8.7pt; text-transform:uppercase; letter-spacing:.03em; border-bottom:1.5px solid var(--accent)}
 .numeric :is(td,th):not(:first-child) {text-align:right}
-.api td:first-child {font-family:var(--mono); font-weight:400; font-size:9pt; white-space:nowrap}
-.flex,.strip {display:flex; gap:18px; align-items:flex-start}
+.api td:first-child {font-family:var(--mono); font-weight:600; font-size:8.5pt; white-space:nowrap; color:var(--hover)}
+.flex,.strip {display:flex; gap:14px; align-items:flex-start}
 .flex>* {flex:1; min-width:0}
-.flex figure {margin:12px 0}
-.strip {gap:0; margin:17px 0; padding:13px 0; background:var(--paper); border:1px solid var(--line); border-radius:10px}
-.strip div {flex:1; font-size:8.7pt; position:relative; text-align:center}
-.strip b {display:block; margin-bottom:5px; font-size:9.7pt}
-.strip div+div::before {content:"→"; position:absolute; left:-6px; top:10px; color:var(--meta)}
+.flex figure {margin:6px 0}
+.strip {gap:0; margin:11px 0; padding:10px 0; background:var(--paper); border:1px solid var(--line); border-radius:9px}
+.strip div {flex:1; font-size:8.3pt; position:relative; text-align:center}
+.strip b {display:block; margin-bottom:3px; font-size:9.2pt; color:var(--hover)}
+.strip div+div::before {content:"→"; position:absolute; left:-6px; top:8px; color:var(--meta)}
 .strip.return div+div::before {content:"←"}
-.stat {font-size:22pt; display:block; letter-spacing:-.02em; color:var(--ink); font-weight:600}
-.summary {font-size:9.5pt; padding:15px 0; border-block:1px solid var(--line)}
-.summary article+article {border-left:1px solid var(--line); padding-left:16px}
+.stat {font-size:19pt; display:block; letter-spacing:-.02em; color:var(--accent); font-weight:600}
+.summary {font-size:9.2pt; padding:12px 14px; background:var(--paper); border:1px solid var(--line); border-radius:10px; margin:10px 0}
+.summary article+article {border-left:1px solid var(--line); padding-left:14px}
 a {color:var(--hover); text-decoration:none}
-code {font-size:9pt}
-.refs {font-size:9.5pt; line-height:1.45}
-.cover {padding-top:20mm}
-.cover header::before {content:"ENSET Mohammedia"; font-size:12pt}
-.cover header {padding-bottom:17px; border-bottom:2px solid var(--accent)}
-.cover .program {margin:19mm 0 15px; color:var(--body); font-size:11pt}
-.cover h1 {font-size:56pt; margin:0; line-height:1.08; letter-spacing:-.04em}
-.cover h2 {font-size:22pt; margin:18px 0 15px; max-width:580px}
-.cover .lead {color:var(--body); max-width:560px}
-.cover .visual {margin:14mm 0 13mm}
-.visual figure {margin:0}
-.visual img {height:69mm; object-fit:cover; object-position:center; border-radius:10px}
-.visual figcaption {margin-bottom:0}
-.byline {border-top:1px solid var(--line); padding-top:18px; line-height:1.8}
-.byline span {display:block; color:var(--meta); font-size:9pt; font-weight:600; text-transform:uppercase; letter-spacing:.08em; margin-bottom:7px}
-.histogram {margin:25px 0}
-.histogram div {display:grid; grid-template-columns:110px 1fr 50px; align-items:center; gap:14px; font-size:9.4pt; margin:7px 0}
+code {font-size:8.7pt; background:var(--paper); padding:1px 4px; border-radius:4px; border:1px solid var(--line)}
+.refs p {font-size:9.1pt; line-height:1.42; margin:6px 0}
+
+/* Couverture académique */
+.cover {padding:14mm 17mm 18mm}
+.cover-frame {border:1.5px solid var(--line); border-radius:12px; padding:16px 20px; background:linear-gradient(180deg, #ffffff 0%, #f8faff 100%)}
+.cover-top {display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid var(--accent); padding-bottom:12px; margin-bottom:14px}
+.cover-top img {height:54px; width:auto}
+.cover-inst {text-align:right; font-size:8.9pt; line-height:1.4; color:var(--body)}
+.cover-inst strong {display:block; color:var(--ink); font-size:9.8pt}
+.cover .program {margin:8px 0 6px; color:var(--accent); font-size:10.2pt; font-weight:600; text-transform:uppercase; letter-spacing:.06em; text-align:left}
+.cover h1 {font-size:38pt; margin:0; line-height:1.06; letter-spacing:-.035em; color:var(--ink)}
+.cover h2 {font-size:17pt; margin:8px 0 8px; color:var(--hover); font-weight:600}
+.cover .lead {color:var(--body); margin-bottom:12px; font-size:10.6pt}
+.cover .visual figure {margin:0}
+.cover .visual img {height:50mm; object-fit:cover; object-position:center; border-radius:8px; border:1px solid var(--line)}
+.cover-meta {margin-top:12px; font-size:9pt}
+.cover-meta td {padding:5.5px 8px}
+.exec-box {margin-top:11px; padding:10px 14px; background:var(--soft); border-left:3.5px solid var(--accent); border-radius:0 8px 8px 0; font-size:9.4pt; text-align:justify}
+
+.histogram {margin:12px 0}
+.histogram div {display:grid; grid-template-columns:96px 1fr 44px; align-items:center; gap:12px; font-size:9.1pt; margin:5px 0}
 .histogram b {text-align:right}
 .histogram span {height:7px; background:var(--grid); border-radius:5px}
 .histogram i {display:block; background:var(--accent); height:100%; width:calc(100% * var(--n) / 952); border-radius:5px}
-.tiles img,.errors img {height:134px; object-fit:contain; background:var(--paper); border-radius:8px}
-.errors figure {margin:3px 0}
-.errors figcaption {margin:5px 0}
-.errors h2 {margin-top:16px}
-.ui figure {margin:6px 0}
-.ui figcaption {margin:5px 0}
-.ui p:not(.lead) {margin:9px 0}
-.ui .result {width:74%; margin:auto}
-.metrics table {margin:12px 0}
-.metrics td,.metrics th {padding:8px}
-.metrics figure {margin:13px 0}
-.matrices {gap:24px}
-.matrices table {font-size:9pt; margin:0}
-.matrices :is(th,td) {min-width:0; padding:7px 5px; font-size:8.6pt}
-.matrices caption {text-align:left; color:var(--ink); font-weight:600; font-size:10pt; padding:6px 0}
+.tiles img {height:112px; object-fit:contain; background:var(--paper); border-radius:8px; border:1px solid var(--line)}
+.errors img {height:108px; object-fit:contain; background:var(--paper); border-radius:8px; border:1px solid var(--line)}
+.errors figure {margin:2px 0}
+.errors figcaption {margin:3px 0}
+.ui figure {margin:4px 0}
+.ui figcaption {margin:4px 0 6px}
+.ui .result {width:78%; margin:4px auto}
+.ui-grid-2 img {height:65mm; object-fit:contain; object-position:top}
+.swagger-shot {max-height:60mm; max-width:100%; width:auto; margin:6px auto; border:1px solid var(--line); border-radius:8px}
+.term-shot {max-height:60mm; max-width:100%; width:auto; margin:6px auto; border-radius:8px; box-shadow:0 6px 18px rgba(15,23,42,.12)}
+.metrics table {margin:8px 0}
+.metrics td,.metrics th {padding:6px 8px}
+.matrices {gap:18px}
+.matrices table {font-size:8.8pt; margin:0}
+.matrices :is(th,td) {min-width:0; padding:6px 5px; font-size:8.4pt}
+.matrices caption {text-align:left; color:var(--ink); font-weight:600; font-size:9.6pt; padding:4px 0}
 .matrices .diag {color:var(--hover); font-weight:600; background:var(--soft)}
-.curves img {width:92%; margin:auto}
+.curves img {width:88%; margin:auto}
 @media screen {section {margin:20px auto; box-shadow:var(--shadow)}}
 </style>
 </head>
 <body>
+
+<!-- PAGE 1 : COUVERTURE OFFICIELLE ENSET -->
 <section class="cover">
-<header>Master SDIA · Systèmes distribués et intelligence artificielle</header>
-<p class="program">Projet intégrateur Deep Learning &amp; Machine Learning</p>
-<h1>TileVision AI</h1>
-<h2>Classification intelligente des anomalies industrielles</h2>
-<p class="lead">Inspection visuelle de tuiles magnétiques par apprentissage profond et intelligence artificielle explicable</p>
-<div class="flex visual">
-  <figure><img src="../samples/exemple_1.jpg" alt="Tuile du jeu de test"><figcaption>01 &nbsp; / &nbsp; Détail de la surface</figcaption></figure>
-  <figure><img src="../results/example_cam.png" alt="Carte Grad-CAM"><figcaption>02 &nbsp; / &nbsp; Même zone avec Grad-CAM</figcaption></figure>
-</div>
-<div class="flex byline">
-  <article><span>Réalisé par</span><strong>Imane Mekkaoui<br>Yazid Essoktani<br>Ahmed Douyry</strong></article>
-  <article><span>Encadrement pédagogique</span><strong>Pr. Asmae Ouhmida</strong><br>Projet 3 · Décembre 2026</article>
-</div>
+  <div class="cover-frame">
+    <div class="cover-top">
+      <img src="assets/logo_enset.png" alt="Logo UH2C ENSET Mohammedia">
+      <div class="cover-inst">
+        <strong>Université Hassan II de Casablanca</strong>
+        ENSET Mohammedia · Master SDIA<br>
+        Systèmes Distribués et Intelligence Artificielle
+      </div>
+    </div>
+    <p class="program">Projet intégrateur · Deep Learning &amp; Machine Learning (Projet 3)</p>
+    <h1>TileVision AI</h1>
+    <h2>Classification intelligente des anomalies industrielles</h2>
+    <p class="lead">Développement complet d'une application d'inspection visuelle automatisée sur tuiles magnétiques : modélisation PyTorch (BaselineCNN vs ResNet-18), API REST FastAPI, interface React, explicabilité Grad-CAM et persistance SQLite.</p>
+    <div class="flex visual">
+      <figure><img src="../samples/exemple_1.jpg" alt="Tuile du jeu de test"><figcaption class="center">01 · Image d'origine (cassure MT_Break)</figcaption></figure>
+      <figure><img src="../results/example_cam.png" alt="Carte Grad-CAM"><figcaption class="center">02 · Superposition Grad-CAM (confiance 98,3 %)</figcaption></figure>
+    </div>
+  </div>
+  <table class="cover-meta">
+    <tr><th>Rubrique académique</th><th>Détail du livrable</th></tr>
+    <tr><td>Équipe réalisatrice</td><td><strong>Imane Mekkaoui · Yazid Essoktani · Ahmed Douyry</strong> (Master SDIA)</td></tr>
+    <tr><td>Encadrement pédagogique</td><td><strong>Pre. Asmae Ouhmida</strong> — Module Deep Learning &amp; Machine Learning</td></tr>
+    <tr><td>Base de données</td><td>Magnetic Tile Surface Defects (1 344 images <code>.jpg</code> ; 1 344 masques <code>.png</code> exclus)</td></tr>
+    <tr><td>Classes industrielles (3)</td><td><code>etat_normal</code> (952) · <code>defaut_superficiel</code> (250) · <code>defaut_critique</code> (142)</td></tr>
+    <tr><td>Performances Test (202 img.)</td><td>ResNet-18 : Exactitude <strong>97,52 %</strong> · Macro-F1 <strong>0,9573</strong> · Rappel critique <strong>90,48 %</strong> (10,93 ms CPU)</td></tr>
+    <tr><td>Dépôt GitHub &amp; Date</td><td><code>github.com/ImaneMekkaoui1/Industrial-Anomaly-Detection</code> · Décembre 2026</td></tr>
+  </table>
+  <div class="exec-box">
+    <b>Résumé exécutif :</b> Ce projet transforme un modèle expérimental de vision par ordinateur en une application de contrôle visuel. Le passage d'un réseau convolutif simple entraîné de zéro (<i>BaselineCNN</i>, Macro-F1 = 0,2763, rappel critique nul) à un <i>ResNet-18</i> pré-entraîné et affiné avec pondération des classes permet de détecter 19 défauts critiques sur 21 tout en offrant une explicabilité Grad-CAM et une traçabilité complète en base SQLite.
+  </div>
 </section>
+
+<!-- PAGE 2 : SECTIONS 1 & 2 -->
 <section>
-<header>01 &amp; 02 / Cadre de l’étude</header>
-<h1>1. Contexte et problématique</h1>
-<p class="lead">Sur 202 images de test, classer systématiquement les pièces comme normales donne 70,79 % de bonnes réponses. Cette stratégie laisse pourtant passer les 21 défauts critiques.</p>
-<p>Au poste de contrôle, un opérateur examine la surface d’une tuile magnétique pour repérer une irrégularité, une fissure ou une cassure. Sur une image en niveaux de gris, les reflets, les bords et les variations de texture compliquent cette lecture. Une erreur peut conduire à laisser passer une pièce qui mérite un examen approfondi.</p>
-<aside><b>Question de recherche</b><br>Sur un petit jeu de données déséquilibré, dans quelle mesure un réseau préentraîné permet-il de mieux identifier les défauts rares qu’un CNN entraîné à partir de zéro ?</aside>
-<h2>2. Objectifs de l’application</h2>
-<p>TileVision AI associe une estimation à trois classes à une carte d’activation. L’opérateur peut comparer l’image et la carte, examiner les autres hypothèses et conserver son avis. Le responsable qualité peut ensuite retrouver une inspection et exporter une sélection.</p>
-<table>
-<tr><th>Objectif</th><th>Critère observable</th></tr>
-<tr><td>Comparer les modèles</td><td>Évaluer les deux checkpoints sur la même partition de test, avec le macro-F1 et le rappel critique.</td></tr>
-<tr><td>Expliquer une décision</td><td>Afficher les trois scores, la classe retenue, la durée et une superposition Grad-CAM.</td></tr>
-<tr><td>Assurer le suivi</td><td>Retrouver l’analyse après redémarrage et conserver l’avis séparément de la prédiction.</td></tr>
-<tr><td>Traiter un échec</td><td>Signaler un fichier corrompu sans enregistrer d’inspection ni perdre l’accès à l’application.</td></tr>
-</table>
-<h3>Périmètre</h3>
-<p>Le prototype traite une photographie à la fois. La gravité proposée est une hypothèse pédagogique. L’usage visé reste une aide à l’inspection sous supervision humaine.</p>
+  <header><span class="hdr-left"><img src="assets/logo_enset.png" alt="ENSET"> TileVision AI</span><span>01 &amp; 02 / Cadre et objectifs</span></header>
+  <h1>1. Contexte et problématique</h1>
+  <p class="lead">Sur les 202 photographies du jeu de test, prédire systématiquement la classe majoritaire « état normal » produit une exactitude apparente de 70,79 %, tout en laissant passer l'intégralité des 21 défauts critiques.</p>
+  <p>Les photographies montrent des tuiles magnétiques. Une fissure ou une cassure peut être difficile à distinguer d’une simple variation de texture. Notre regroupement attribue une gravité critique à ces deux défauts.</p>
+  <p>Les défauts critiques ne représentent que 10,6 % des images. Leur rappel mesure la part de ces défauts que le réseau retrouve. Le macro-F1 donne autant de poids à chaque classe, indépendamment de sa fréquence.</p>
+  <aside>Avec 940 images d’entraînement, dans quelle mesure le transfert d’apprentissage sur ResNet-18 et la pondération des classes améliorent-ils le rappel critique face à un CNN entraîné de zéro ?</aside>
+
+  <h1>2. Objectifs de l'application</h1>
+  <p>TileVision AI aide l’opérateur à examiner une photo, interpréter les scores et conserver un avis. Le responsable qualité peut retrouver les contrôles et les exporter.</p>
+  <table>
+    <tr><th>Axe de développement</th><th>Objectif visé</th><th>Critère de validation vérifié</th></tr>
+    <tr><td>Modélisation</td><td>Comparer BaselineCNN à ResNet-18.</td><td>Macro-F1 et rappel critique sur les 202 mêmes images.</td></tr>
+    <tr><td>Prétraitement</td><td>Centraliser le décodage, la conversion RGB, le redimensionnement et la normalisation.</td><td>Module partagé <code>backend/preprocessing.py</code> sans dérive entraînement/API.</td></tr>
+    <tr><td>FastAPI</td><td>Recevoir une photo puis retourner la prédiction et la carte Grad-CAM.</td><td>Chargement unique par modèle et gestion des erreurs testés avec Pytest.</td></tr>
+    <tr><td>Interface utilisateur réelle</td><td>Proposer les 4 écrans obligatoires et 6 fonctions complémentaires sans terminal.</td><td>React 18 + TypeScript validé par Vitest (13/13), Oxlint et Playwright Chromium.</td></tr>
+    <tr><td>Explicabilité &amp; Traçabilité</td><td>Afficher Grad-CAM, scores Top-3, historique SQLite, retour opérateur et export CSV.</td><td>Persistance SQLite transactionnelle et export CSV protégé contre l'injection.</td></tr>
+  </table>
+  <h3>Périmètre et posture de sécurité</h3>
+  <p>La gravité est une hypothèse pédagogique. Seul un contrôle indépendant peut établir la conformité de la pièce.</p>
 </section>
+
+<!-- PAGE 3 : SECTION 3 -->
 <section>
-<header>03 / Données et étiquettes</header>
-<h1>3. Description du dataset</h1>
-<p class="lead">Le corpus Magnetic Tile Surface Defects [1] contient 1 344 images de surface réparties dans six dossiers. Les 1 344 masques PNG associés sont écartés de la classification.</p>
-<figure class="histogram">
-<div>Free<span><i style="--n:952"></i></span><b>952</b></div>
-<div>Blowhole<span><i style="--n:115"></i></span><b>115</b></div>
-<div>Uneven<span><i style="--n:103"></i></span><b>103</b></div>
-<div>Break<span><i style="--n:85"></i></span><b>85</b></div>
-<div>Crack<span><i style="--n:57"></i></span><b>57</b></div>
-<div>Fray<span><i style="--n:32"></i></span><b>32</b></div>
-<figcaption>Figure 1. Effectifs des six catégories sources. Le tableau détaille leur regroupement par gravité.</figcaption></figure>
-<table>
-<tr><th>Classe proposée</th><th>Catégories sources</th><th>Images</th><th>Part</th></tr>
-<tr><td>État normal</td><td>Free (952)</td><td>952</td><td>70,83 %</td></tr>
-<tr><td>Défaut superficiel</td><td>Blowhole (115), Fray (32), Uneven (103)</td><td>250</td><td>18,60 %</td></tr>
-<tr><td>Défaut critique</td><td>Crack (57), Break (85)</td><td>142</td><td>10,57 %</td></tr>
-</table>
-<aside>Les dossiers décrivent des types visuels de défauts. L’équipe a regroupé les fissures et les cassures dans la catégorie critique. Aucune mesure de résistance mécanique ni annotation industrielle de gravité ne valide cette correspondance.</aside>
-<div class="flex tiles">
-<figure><img src="../samples/exemple_2.jpg"><figcaption>État normal · Free</figcaption></figure>
-<figure><img src="../samples/exemple_3.jpg"><figcaption>Défaut superficiel · Uneven</figcaption></figure>
-<figure><img src="../samples/exemple_1.jpg"><figcaption>Défaut critique · Break</figcaption></figure>
-</div>
-<small>Figure 2. Trois images de test disponibles dans le dossier samples. Le modèle ne reçoit ni le nom du fichier ni la catégorie d’origine.</small>
+  <header><span class="hdr-left"><img src="assets/logo_enset.png" alt="ENSET"> TileVision AI</span><span>03 / Base de données</span></header>
+  <h1>3. Description de la base de données</h1>
+  <p class="lead">Le jeu de données public <i>Magnetic Tile Surface Defects</i> [1] regroupe 2 688 fichiers répartis dans six répertoires : exactement 1 344 photographies de surface au format JPEG et 1 344 masques binaires de segmentation au format PNG.</p>
+  <p>Lors de l'indexation automatique par <code>train.py</code> (via <code>kagglehub</code> avec repli sur le cache local), tous les masques <code>.png</code> sont explicitement exclus de l'apprentissage de classification pure afin d'éliminer toute fuite d'information liée aux contours annotés manuellement. Le contrôle des empreintes MD5 ne relève aucun fichier dupliqué (0 doublon supprimé sur 1 344 images).</p>
+
+  <figure class="histogram">
+    <div>MT_Free<span><i style="--n:952"></i></span><b>952</b></div>
+    <div>MT_Blowhole<span><i style="--n:115"></i></span><b>115</b></div>
+    <div>MT_Uneven<span><i style="--n:103"></i></span><b>103</b></div>
+    <div>MT_Break<span><i style="--n:85"></i></span><b>85</b></div>
+    <div>MT_Crack<span><i style="--n:57"></i></span><b>57</b></div>
+    <div>MT_Fray<span><i style="--n:32"></i></span><b>32</b></div>
+    <figcaption>Figure 1. Distribution brute des six répertoires du dataset (1 344 images JPEG en niveaux de gris de mode <code>L</code>, largeurs de 103 à 632 px et hauteurs de 222 à 403 px).</figcaption>
+  </figure>
+
+  <table>
+    <tr><th>Classe cible (<code>class_mapping.json</code>)</th><th>Catégories sources regroupées</th><th>Effectif</th><th>Part (%)</th></tr>
+    <tr><td><code>etat_normal</code> (État normal)</td><td><code>MT_Free</code> (surface conforme sans anomalie)</td><td>952</td><td>70,83 %</td></tr>
+    <tr><td><code>defaut_superficiel</code> (Défaut superficiel)</td><td><code>MT_Blowhole</code> (115), <code>MT_Fray</code> (32), <code>MT_Uneven</code> (103)</td><td>250</td><td>18,60 %</td></tr>
+    <tr><td><code>defaut_critique</code> (Défaut critique)</td><td><code>MT_Crack</code> (57), <code>MT_Break</code> (85)</td><td>142</td><td>10,57 %</td></tr>
+  </table>
+
+  <aside><b>Justification du mapping 3 classes :</b> Les dossiers d'origine décrivent des morphologies visuelles de défauts. L'équipe a regroupé les soufflures, effilochages et irrégularités en défauts superficiels (surveillance/retouche) et les fissures/cassures en défauts critiques (rejet/quarantaine). Aucune mesure de résistance mécanique industrielle ne valide ce regroupement.</aside>
+
+  <div class="flex tiles">
+    <figure><img src="../samples/exemple_2.jpg" alt="Exemple normal"><figcaption class="center"><b>exemple_2.jpg</b><br><code>etat_normal</code> (MT_Free)</figcaption></figure>
+    <figure><img src="../samples/exemple_3.jpg" alt="Exemple superficiel"><figcaption class="center"><b>exemple_3.jpg</b><br><code>defaut_superficiel</code> (MT_Uneven)</figcaption></figure>
+    <figure><img src="../samples/exemple_1.jpg" alt="Exemple critique"><figcaption class="center"><b>exemple_1.jpg</b><br><code>defaut_critique</code> (MT_Break)</figcaption></figure>
+  </div>
+  <small>Figure 2. Trois photographies extraites du jeu de test et conservées dans <code>samples/</code> pour les essais reproductibles de l'API et de l'interface. Le modèle ne reçoit ni le nom de fichier ni la catégorie source.</small>
 </section>
+
+<!-- PAGE 4 : SECTION 4 -->
 <section>
-<header>04 / Protocole expérimental</header>
-<h1>4. Prétraitement</h1>
-<p class="lead">Deux tirages stratifiés sur les six dossiers bruts conservent des exemples de chaque type de défaut dans les trois partitions. La graine aléatoire est fixée à 42.</p>
-<table class="numeric">
-<tr><th>Partition</th><th>Normales</th><th>Superficielles</th><th>Critiques</th><th>Total</th></tr>
-<tr><td>Entraînement</td><td>666</td><td>174</td><td>100</td><td>940</td></tr>
-<tr><td>Validation</td><td>143</td><td>38</td><td>21</td><td>202</td></tr>
-<tr><td>Test</td><td>143</td><td>38</td><td>21</td><td>202</td></tr>
-</table>
-<p>La recherche de doublons par empreinte MD5 n’a trouvé aucun fichier identique. Le manifeste <code>results/split.csv</code> conserve les noms, classes, empreintes et partitions. Ce contrôle ne garantit pas l’indépendance de prises de vue apparentées d’une même pièce.</p>
-<h2>Un traitement commun à l’API et au test</h2>
-<div class="strip"><div><b>01 · Décodage</b>Image source</div><div><b>02 · Couleur</b>Trois canaux RGB</div><div><b>03 · Taille</b>224 × 224 px</div><div><b>04 · Tenseur</b>Échelle [0, 1]</div><div><b>05 · Centrage</b>ImageNet</div></div>
-<small>Figure 3. Le module backend/preprocessing.py définit la transformation déterministe commune.</small>
-<p>La conversion RGB rend les entrées compatibles avec les filtres préentraînés. Un redimensionnement bilinéaire sans recadrage garde les bords visibles. Il peut déformer le rapport largeur sur hauteur et atténuer une fissure fine.</p>
-<aside><b>Standardisation par canal</b><br>Pour chaque canal, la transformation calcule (x − μ) / σ.<br>μ = (0,485  ·  0,456  ·  0,406) et σ = (0,229  ·  0,224  ·  0,225).</aside>
-<h3>Augmentation réservée à l’entraînement</h3>
-<p>Les deux modèles reçoivent des retournements horizontaux et verticaux de probabilité 0,5, une rotation aléatoire de ±15° et des variations de luminosité et de contraste de ±15 %. La validation, le test et les inspections utilisent toujours le traitement déterministe.</p>
+  <header><span class="hdr-left"><img src="assets/logo_enset.png" alt="ENSET"> TileVision AI</span><span>04 / Prétraitement &amp; Split</span></header>
+  <h1>4. Prétraitement et séparation des données</h1>
+  <p class="lead">Deux découpages stratifiés successifs (70 % entraînement, 15 % validation, 15 % test) avec graine aléatoire fixée à <code>seed=42</code> préservent approximativement les proportions des six sous-catégories d'origine dans chaque partition.</p>
+  <p>La stratification utilise les six dossiers bruts pour représenter les défauts rares. Le manifeste <code>results/split.csv</code> contient 1 344 couples dossier–fichier distincts et autant d’empreintes MD5. Les images décodées sont également distinctes. Des vues proches existent entre partitions et le jeu ne permet pas de vérifier l’identité des pièces physiques.</p>
+
+  <table class="numeric">
+    <tr><th>Partition</th><th>État normal</th><th>Défaut superficiel</th><th>Défaut critique</th><th>Total</th></tr>
+    <tr><td>Entraînement (70 %)</td><td>666</td><td>174</td><td>100</td><td>940</td></tr>
+    <tr><td>Validation (15 %)</td><td>143</td><td>38</td><td>21</td><td>202</td></tr>
+    <tr><td>Test (≈ 15 %)</td><td>143</td><td>38</td><td>21</td><td>202</td></tr>
+    <tr><td><strong>Total vérifié</strong></td><td><strong>952</strong></td><td><strong>250</strong></td><td><strong>142</strong></td><td><strong>1 344</strong></td></tr>
+  </table>
+
+  <h2>Pipeline canonique partagé (<code>backend/preprocessing.py</code>)</h2>
+  <div class="strip">
+    <div><b>01 · Validation</b>Format &amp; 10 Mio</div>
+    <div><b>02 · Couleur</b>Conversion RGB</div>
+    <div><b>03 · Résolution</b>Resize 224 × 224</div>
+    <div><b>04 · Tenseur</b>Mise à l'échelle [0,1]</div>
+    <div><b>05 · Centrage</b>Norm. ImageNet</div>
+  </div>
+  <small>Figure 3. Chaîne déterministe partagée à l'identique entre l'évaluation, le notebook et l'API FastAPI afin d'éviter toute dérive d'inférence.</small>
+
+  <p>Contrairement au pipeline ImageNet classique (<i>Resize 256 + CenterCrop 224</i>), nous utilisons un redimensionnement bilinéaire direct à <code>224 × 224</code> pixels sans recadrage central. Ce choix évite de couper les défauts situés sur les bordures des tuiles (notamment <i>MT_Fray</i> et <i>MT_Break</i>), au prix d'une légère déformation du rapport d'aspect sur les clichés allongés.</p>
+
+  <aside><b>Normalisation exacte et conversion RGB :</b> Les images sources en niveaux de gris (1 canal) sont converties en 3 canaux RGB pour exploiter les filtres convolutionnels pré-entraînés. Après mise à l'échelle dans <code>[0, 1]</code>, chaque canal est standardisé selon <code>(x − μ) / σ</code> avec <code>μ = [0,485, 0,456, 0,406]</code> et <code>σ = [0,229, 0,224, 0,225]</code>.</aside>
+
+  <h3>Augmentation de données (entraînement uniquement)</h3>
+  <p>Pour accroître la diversité visuelle sans altérer la physique du défaut ni contaminer la validation ou le test, seules les 940 images d'entraînement subissent aléatoirement : retournements horizontaux et verticaux (p = 0,5), rotation (±15°) et variation photométrique modérée (<code>ColorJitter</code> luminosité et contraste ±15 %).</p>
 </section>
+
+<!-- PAGE 5 : SECTION 5 -->
 <section>
-<header>05 / Apprentissage supervisé</header>
-<h1>5. Modèle initial et modèle amélioré</h1>
-<h2>BaselineCNN</h2>
-<p>Trois blocs de convolution à 32, 64 puis 128 canaux combinent normalisation par lot, ReLU et max pooling. Une moyenne spatiale globale alimente une tête à 64 unités et trois sorties. L’apprentissage utilise Adam, un taux de 0,001 et une entropie croisée sans pondération.</p>
-<p>Sur les 16 époques, le premier état sélectionné atteint un macro-F1 de validation de 0,2763. La moyenne spatiale peut diluer un indice local discret. Les exemples normaux dominent aussi la perte moyenne. Ces pistes restent à isoler par des expériences contrôlées.</p>
-<h2>ResNet-18 et transfert d’apprentissage</h2>
-<p>Les connexions résiduelles du réseau de He et al. [2] facilitent l’entraînement d’un réseau plus profond. Les filtres appris sur ImageNet offrent un point de départ lorsque seules 100 images critiques sont disponibles pour l’apprentissage.</p>
-<div class="strip"><div><b>ResNet-18</b>512 attributs</div><div><b>Dropout</b>40 %</div><div><b>Couche dense</b>128 · ReLU</div><div><b>Dropout</b>30 %</div><div><b>Sortie</b>3 logits</div></div>
-<table>
-<tr><th>Étape</th><th>Paramètres de l’expérience</th></tr>
-<tr><td>Initialisation</td><td>Lots de 32 images. Quatre époques avec poids du réseau de base gelés, tête optimisée par AdamW à 0,001.</td></tr>
-<tr><td>Ajustement complet</td><td>20 époques. Taux de 0,00015 pour le réseau et 0,0005 pour la tête. Décroissance cosinus, norme de gradient limitée à 2.</td></tr>
-<tr><td>Perte</td><td>Poids N / (3 nᵢ) calculés sur l’entraînement. Valeurs de 0,4705, 1,8008 et 3,1333. Lissage des étiquettes à 0,03.</td></tr>
-<tr><td>Sélection</td><td>Macro-F1 de validation maximal, puis rappel critique et perte pour départager les égalités. Époque 21 sur 24, macro-F1 de 0,9621.</td></tr>
-</table>
-<aside>Plusieurs facteurs changent ensemble. L’écart mesuré porte sur les deux configurations complètes. Une étude d’ablation serait nécessaire pour attribuer une part du gain à la pondération seule.</aside>
+  <header><span class="hdr-left"><img src="assets/logo_enset.png" alt="ENSET"> TileVision AI</span><span>05 / Modèles DL</span></header>
+  <h1>5. Modèle initial et modèle amélioré</h1>
+  <h2>5.1 Modèle de référence : <code>BaselineCNN</code> (from scratch)</h2>
+  <p>Le modèle initial est un réseau convolutif léger développé avec PyTorch et entraîné à partir de poids aléatoires (~0,10 M de paramètres, fichier <code>models/baseline_model.pth</code> de 0,40 Mio). Il enchaîne trois blocs <code>Conv2d(32 → 64 → 128) + BatchNorm2d + ReLU + MaxPool2d</code>, suivis d'un <code>AdaptiveAvgPool2d(1, 1)</code>, d'un <code>Dropout(0,35)</code> et d'une tête dense (<code>Linear 128 → 64 → 3</code>).</p>
+  <p>Entraîné durant 16 époques avec l'optimiseur Adam (<code>lr = 1e-3</code>, <code>weight_decay = 1e-4</code>) et une entropie croisée non pondérée, le modèle retenu prédit uniquement la classe majoritaire <code>etat_normal</code> dès la première époque (Macro-F1 = 0,2763, rappel critique = 0,00 %). La moyenne spatiale pourrait atténuer les indices locaux. Cette hypothèse reste à tester.</p>
+
+  <h2>5.2 Modèle amélioré : <code>ResNet-18</code> (Transfer Learning &amp; Pondération)</h2>
+  <p>Pour pallier le faible volume des anomalies sévères (100 exemples critiques en apprentissage), nous adoptons un tronc résiduel <b>ResNet-18</b> [2] pré-entraîné sur ImageNet (11,2 M de paramètres, fichier autonome <code>models/best_model.pth</code> de 42,96 Mio) dont la couche de classification est remplacée par une tête régularisée à 3 sorties.</p>
+
+  <div class="strip">
+    <div><b>ResNet-18</b>512 attributs</div>
+    <div><b>Dropout</b>p = 0,40</div>
+    <div><b>Couche dense</b>128 · ReLU</div>
+    <div><b>Dropout</b>p = 0,30</div>
+    <div><b>Sortie</b>3 logits</div>
+  </div>
+
+  <table>
+    <tr><th>Levier d'amélioration</th><th>Paramétrage retenu</th></tr>
+    <tr><td>Rééquilibrage des classes</td><td>Poids inverses calculés uniquement sur le train : <code>etat_normal = 0,4705</code>, <code>defaut_superficiel = 1,8008</code>, <code>defaut_critique = 3,1333</code>, avec <i>label smoothing</i> de 0,03.</td></tr>
+    <tr><td>Phase 1 — Warm-up (4 époques)</td><td>Poids du tronc gelés, statistiques BatchNorm actualisées en mode entraînement. Optimisation de la tête avec AdamW (<code>lr = 1e-3</code>, batch 32) pour préserver les filtres pré-appris.</td></tr>
+    <tr><td>Phase 2 — Fine-tuning (20 époques)</td><td>Dégel complet avec taux différentiels (<code>1,5e-4</code> sur le tronc, <code>5e-4</code> sur la tête), décroissance cosinus (<code>CosineAnnealingLR</code>), <code>weight_decay = 1e-4</code> et écrêtage de gradient (<code>max_norm = 2,0</code>).</td></tr>
+    <tr><td>Critère de sélection</td><td>Meilleur checkpoint choisi sur la <b>Macro-F1 de validation</b> (0,9621 atteint à l'époque 21/24), départagé par le rappel critique puis la perte. Aucune donnée de test n'intervient dans ce choix.</td></tr>
+  </table>
+
+  <aside><b>Lecture méthodologique :</b> L'amélioration entre le modèle initial et la version finale combine architecture résiduelle pré-entraînée, tête régularisée, pondération de la perte et entraînement en deux phases. Une étude d'ablation dédiée permettrait d'isoler la contribution individuelle de chacun de ces facteurs.</aside>
 </section>
+
+<!-- PAGE 6 : SECTION 6 -->
 <section>
-<header>06 / Architecture logicielle</header>
-<h1>6. Architecture générale de l’application</h1>
-<p class="lead">Le navigateur gère le parcours de l’opérateur. FastAPI centralise l’accès aux modèles et aux inspections. Le navigateur ne lit aucun fichier de poids ou de base de données.</p>
-<div class="strip"><div><b>Opérateur</b>Image</div><div><b>React</b>TypeScript</div><div><b>HTTP</b>Multipart / JSON</div><div><b>FastAPI</b>Validation</div><div><b>PyTorch</b>ResNet-18</div></div>
-<div class="strip return"><div><b>Résultats</b>Recharts</div><div><b>Réponse</b>Identifiant</div><div><b>SQLite</b>Enregistrement</div><div><b>Explication</b>Grad-CAM</div><div><b>Scores</b>Softmax</div></div>
-<small>Figure 4. Lire la première ligne de gauche à droite, puis la seconde en sens inverse. L’API enregistre les résultats avant de répondre au navigateur.</small>
-<h2>Traitement d’une inspection</h2>
-<p>Le serveur reconstruit le réseau depuis le checkpoint au démarrage, vérifie les classes et la normalisation, puis active le mode évaluation. Une première passe calcule les scores. Une seconde passe rétropropage le logit de la classe prédite pour produire Grad-CAM [3]. Un verrou empêche deux requêtes de partager les activations transitoires.</p>
-<h2>Persistance et traçabilité</h2>
-<p>Une transaction SQLite associe les scores, l’horodatage, les durées et le nom du fichier à l’aperçu PNG et à la carte d’activation. La table complémentaire autorise la consultation des anciennes lignes dépourvues d’images. Un retour humain conserve la classe prédite et ajoute un avis distinct.</p>
-<aside><b>Deux populations à distinguer</b><br>Les métriques du modèle proviennent des 202 images de test. Le tableau de bord compte les opérations enregistrées localement. Une même image inspectée trois fois y compte pour trois opérations.</aside>
-<h3>Exécution et déploiement</h3>
-<p>Vite relaie les requêtes en développement. La configuration Compose prévoit un serveur Nginx pour les fichiers compilés et un volume pour SQLite. Les services sont destinés à une démonstration locale avec un seul processus d’inférence.</p>
+  <header><span class="hdr-left"><img src="assets/logo_enset.png" alt="ENSET"> TileVision AI</span><span>06 / Architecture générale</span></header>
+  <h1>6. Architecture générale de l'application</h1>
+  <p class="lead">L'architecture repose sur un découplage strict entre l'interface Web React, l'API REST FastAPI et la persistance locale SQLite. Le navigateur ne manipule jamais les poids PyTorch ni le fichier de base de données.</p>
+
+  <div class="strip">
+    <div><b>Opérateur</b>Image pièce</div>
+    <div><b>React + TS</b>Validation locale</div>
+    <div><b>HTTP / JSON</b>Multipart &amp; REST</div>
+    <div><b>FastAPI</b>Contrôle &amp; Routes</div>
+    <div><b>PyTorch</b>ResNet-18 (CPU)</div>
+  </div>
+  <div class="strip return">
+    <div><b>Résultats UI</b>Scores &amp; Curseur</div>
+    <div><b>Réponse JSON</b>ID + Probabilités</div>
+    <div><b>SQLite</b>Traçabilité + PNG</div>
+    <div><b>Grad-CAM</b>Heatmap base64</div>
+    <div><b>Softmax</b>Top-3 + Latence</div>
+  </div>
+  <small>Figure 4. Cycle complet d'une requête : lecture de gauche à droite pour l'envoi et l'inférence, puis de droite à gauche pour la journalisation SQLite et la restitution visuelle.</small>
+
+  <h2>Chargement unique, concurrence et explicabilité</h2>
+  <p>Au démarrage, le cycle de vie <code>lifespan</code> de FastAPI instancie une fois par processus les deux réseaux en mode évaluation. Les classes, la normalisation et les statistiques du modèle sont vérifiées avant utilisation. Si BaselineCNN est indisponible, les inspections ResNet-18 restent utilisables et seul le comparateur est désactivé.</p>
+  <p>Lors d'une prédiction avec explicabilité activée, une première passe sans gradient calcule les probabilités softmax, puis une seconde passe rétropropage le logit de la classe prédite vers le dernier bloc résiduel (<code>layer4[-1]</code>) pour produire la carte Grad-CAM [3]. L'ensemble de la section critique d'inférence et de hooks PyTorch est protégé par un verrou <code>threading.Lock()</code> afin d'éviter toute interférence mémoire entre requêtes simultanées.</p>
+
+  <h2>Persistance SQLite et conteneurisation</h2>
+  <p>Chaque analyse validée est enregistrée dans <code>results/predictions.db</code> via une transaction atomique gérée par <code>Store</code> (<code>backend/database.py</code>), stockant les probabilités, les durées, l’aperçu PNG et la carte Grad-CAM dans une table dédiée (tout en restant compatible avec les anciennes lignes). L'environnement de développement utilise le proxy Vite vers FastAPI (port 8000), tandis que <code>compose.yaml</code> orchestre les conteneurs backend et frontend Nginx avec un volume persistant dédié.</p>
+  <aside><b>Séparation des métriques :</b> Les performances scientifiques (97,52 % d'exactitude) sont mesurées hors ligne sur les 202 images réservées du jeu de test. Le tableau de bord de l'interface agrège exclusivement les inspections effectuées par les opérateurs dans la base SQLite locale.</aside>
 </section>
+
+<!-- PAGE 7 : SECTION 7 -->
 <section>
-<header>07 / Contrat HTTP</header>
-<h1>7. Développement de l’API</h1>
-<p class="lead">FastAPI reçoit une image dans le champ multipart <code>file</code>. Pydantic décrit les réponses JSON et les entrées de correction. Les opérations peuvent être consultées dans Swagger à l’adresse <code>/docs</code>.</p>
-<table class="api">
-<tr><th>Méthode et chemin</th><th>Fonction</th></tr>
-<tr><td>GET /health</td><td>État du processus, disponibilité du modèle et appareil.</td></tr>
-<tr><td>GET /model-info</td><td>Classes, transformations, performances et limites.</td></tr>
-<tr><td>POST /predict</td><td>Prédiction, trois scores, durées et Grad-CAM facultative.</td></tr>
-<tr><td>GET /history</td><td>Liste paginée filtrable par nom, classe et période.</td></tr>
-<tr><td>GET /history/{id}</td><td>Résultat détaillé avec images lorsqu’elles sont disponibles.</td></tr>
-<tr><td>PUT /history/{id}/feedback</td><td>Validation ou correction par l’opérateur.</td></tr>
-<tr><td>GET /stats</td><td>Comptages, série par jour actif et durée moyenne.</td></tr>
-<tr><td>GET /export.csv</td><td>Export individuel, complet ou filtré.</td></tr>
-</table>
-<h2>Validation des données</h2>
-<p>Le serveur confronte extension, type MIME et format décodé. Le fichier est limité à 10 Mio. La surface décodée est limitée à 12 millions de pixels avec au plus 8 192 pixels par côté. Le calcul de la carte et la conservation de l’aperçu utilisent au maximum 1 600 pixels par côté.</p>
-<div class="flex"><article><h3>Erreurs d’entrée</h3><p>Un fichier vide, corrompu ou trop grand reçoit le code 400. Le code 415 signale un format incompatible. Un champ absent ou un avis incohérent reçoit le code 422.</p></article>
-<article><h3>Erreurs de service</h3><p>Le code 404 indique une inspection inconnue. Un modèle indisponible entraîne un état dégradé et une erreur 500 à la prédiction. Le journal conserve les détails côté serveur.</p></article></div>
-<aside>Une image rejetée ne modifie ni les statistiques ni l’historique. Le téléchargement CSV neutralise les valeurs textuelles qui pourraient être interprétées comme des formules dans un tableur.</aside>
+  <header><span class="hdr-left"><img src="assets/logo_enset.png" alt="ENSET"> TileVision AI</span><span>07 / API FastAPI</span></header>
+  <h1>7. Développement de l'API FastAPI</h1>
+  <p class="lead">La documentation interactive <code>/docs</code> permet d’envoyer des requêtes. Ses ressources sont fournies localement pour une démonstration hors ligne.</p>
+
+  <table class="api">
+    <tr><th>Méthode &amp; Endpoint</th><th>Description fonctionnelle et contrat JSON</th></tr>
+    <tr><td>GET /health</td><td>État du service, chargement du réseau, architecture et périphérique.</td></tr>
+    <tr><td>GET /model-info</td><td>Classes, prétraitement, architectures, scores de test, disponibilité du comparateur et limites.</td></tr>
+    <tr><td>POST /predict</td><td>Image multipart <code>file</code>. Retour JSON avec identifiant, classe, confiance, top 3, durées, conseil et Grad-CAM optionnelle.</td></tr>
+    <tr><td>POST /compare</td><td>Décode la photo une fois et renvoie les trois scores et la durée de chaque réseau, sans écriture en base. Une comparaison indisponible renvoie HTTP 503.</td></tr>
+    <tr><td>GET /history &amp; /{id}</td><td>Liste paginée filtrable par nom, classe et dates, et fiche détaillée incluant les images conservées.</td></tr>
+    <tr><td>PUT /history/{id}/feedback</td><td>Enregistre la validation opérateur (<code>correct</code> ou <code>incorrect</code> avec <code>true_class</code> obligatoire et commentaire facultatif).</td></tr>
+    <tr><td>GET /stats &amp; /export.csv</td><td>Agrégats pour le tableau de bord et export CSV UTF-8 protégé contre l'injection de formules tableur.</td></tr>
+  </table>
+
+  <h2>Contrôles de sécurité et gestion des erreurs HTTP</h2>
+  <p>Pillow contrôle le format, l’extension, le type MIME et les dimensions. Une image fixe est limitée à 10 Mio, 12 Mpx et 8 192 px par côté. Le serveur renvoie 400 pour une image illisible, 415 pour un format incompatible, 422 pour un champ invalide, 404 pour une entrée inconnue et 500 si le modèle actif manque.</p>
+
+  <figure>
+    <img class="swagger-shot" src="screenshots/08-swagger.png" alt="Documentation interactive Swagger UI sur /docs">
+    <figcaption class="center">Figure 5. Documentation OpenAPI / Swagger UI (<code>http://127.0.0.1:8000/docs</code>) générée automatiquement par FastAPI avec l'ensemble des endpoints et schémas Pydantic.</figcaption>
+  </figure>
 </section>
+
+<!-- PAGE 8 : SECTION 8 (PARTIE 1) -->
 <section class="ui">
-<header>08 / Parcours opérateur</header>
-<h1>8. Conception de l’interface</h1>
-<p class="lead">Six pages React couvrent l’accueil, l’inspection, les résultats, le tableau de bord, l’historique et les informations scientifiques.</p>
-<div class="flex"><figure><img class="screen" src="screenshots/01-home.png"><figcaption>Accueil et exemples des trois classes.</figcaption></figure><figure><img class="screen" src="screenshots/02-inspection.png"><figcaption>Dépôt, aperçu et lancement de l’inspection.</figcaption></figure></div>
-<p>Le navigateur vérifie la taille et le type avant envoi. Une fois l’analyse enregistrée, l’identifiant ouvre un résultat consultable depuis l’historique. Les vues étroites réorganisent les panneaux sur une colonne.</p>
-<figure><img class="screen result" src="screenshots/03-results.png"><figcaption>Figure 5. Captures Chromium de la version React. L’exemple 1 du jeu de test est classé critique avec un score de 98,3 %. Les durées varient selon la machine.</figcaption></figure>
-<p>Le curseur révèle la carte Grad-CAM sur l’image de départ. La distribution des trois scores complète la classe retenue. Sous 85 %, un avertissement invite à une seconde lecture. Cette règle d’interface est heuristique. Elle n’a pas fait l’objet d’une calibration.</p>
+  <header><span class="hdr-left"><img src="assets/logo_enset.png" alt="ENSET"> TileVision AI</span><span>08 / Interface utilisateur (1/2)</span></header>
+  <h1>8. Conception de l'interface utilisateur</h1>
+  <p class="lead">L’interface React échange avec FastAPI par HTTP et affiche les résultats JSON en français.</p>
+
+  <div class="flex ui-grid-2">
+    <figure>
+      <img class="screen" src="screenshots/01-home.png" alt="Écran Accueil TileVision AI">
+      <figcaption><b>Écran 1 — Accueil :</b> nom, finalité, indicateur d'état API, curseur interactif d'exemple Grad-CAM, trois classes et bouton d'accès rapide.</figcaption>
+    </figure>
+    <figure>
+      <img class="screen" src="screenshots/02-inspection.png" alt="Écran Inspection et Prédiction">
+      <figcaption><b>Écran 2 — Prédiction (Inspection) :</b> glisser-déposer ou choix d'un échantillon de test, validation locale, aperçu et bouton « Lancer l'inspection ».</figcaption>
+    </figure>
+  </div>
+
+  <figure>
+    <img class="screen result" src="screenshots/03-results.png" alt="Écran Résultats avec Grad-CAM et probabilités">
+    <figcaption>Figure 6. <b>Écran 3 — Résultats d'inspection :</b> sur <code>exemple_1.jpg</code> (cassure réelle), l'application affiche la classe <code>Défaut critique</code>, la confiance (<b>98,3 %</b>), le graphique des 3 probabilités, les durées de traitement et d’inférence mesurées pour cette requête, le message vulgarisé avec rappel des limites, le comparateur interactif Original ↔ Grad-CAM et le formulaire d'avis opérateur.</figcaption>
+  </figure>
+
+  <p>En dessous de 85 %, un avertissement invite à relire la prédiction. La grille s’adapte aux tablettes et aux téléphones.</p>
 </section>
+
+<!-- PAGE 9 : SECTION 8 (PARTIE 2) -->
+<section class="ui">
+  <header><span class="hdr-left"><img src="assets/logo_enset.png" alt="ENSET"> TileVision AI</span><span>08 / Interface utilisateur (2/2)</span></header>
+  <h2>Fonctions complémentaires, transparence et gestion des erreurs</h2>
+  <p>Au-delà du minimum de trois fonctions complémentaires imposé par le cahier des charges, six extensions opérationnelles sont intégrées : (1) <b>Visualisation Grad-CAM</b> par curseur superposé ; (2) <b>Sauvegarde SQLite</b> persistante ; (3) <b>Tableau de bord statistique</b> ; (4) <b>Historique filtrable et paginé</b> ; (5) <b>Export CSV</b> individuel ou global ; (6) <b>Retour utilisateur</b> (validation ou correction de classe).</p>
+
+  <div class="flex ui-grid-2">
+    <figure>
+      <img class="screen" src="screenshots/04-dashboard.png" alt="Tableau de bord statistique">
+      <figcaption><b>Tableau de bord :</b> compteurs globaux, distribution en anneau et activité journalière persistante.</figcaption>
+    </figure>
+    <figure>
+      <img class="screen" src="screenshots/05-history.png" alt="Historique SQLite filtrable">
+      <figcaption><b>Historique SQLite :</b> recherche par nom, filtre par classe et période, statut de validation et export CSV.</figcaption>
+    </figure>
+  </div>
+
+  <div class="flex ui-grid-2">
+    <figure>
+      <img class="screen" src="screenshots/06-model.png" alt="Écran Informations sur le modèle">
+      <figcaption><b>Écran 4 — Model Lab.</b> Sélection du réseau, scores par classe, matrices cliquables et courbes. Le Playground compare deux prédictions sur une seule image.</figcaption>
+    </figure>
+    <figure>
+      <img class="screen" src="screenshots/07-error.png" alt="Gestion d'une image corrompue HTTP 400">
+      <figcaption><b>Gestion d'erreur :</b> dépôt d'un fichier JPEG illisible intercepté proprement avec alerte <code>HTTP 400</code> et bouton « Réessayer ».</figcaption>
+    </figure>
+  </div>
+  <small>Figure 7. Captures authentiques réalisées sous Google Chrome / Chromium (build de production Vite face à FastAPI), démontrant la traçabilité complète, le Model Lab et le rejet sécurisé d'un fichier corrompu.</small>
+</section>
+
+<!-- PAGE 10 : SECTION 9 (PARTIE 1) -->
 <section class="metrics">
-<header>09 / Évaluation quantitative</header>
-<h1>9. Tests et résultats</h1>
-<p>Le script d’évaluation recharge les deux checkpoints sur CPU et reconstruit les partitions avec la graine 42. Les matrices et les indicateurs recalculés correspondent aux valeurs enregistrées dans les checkpoints et dans le fichier de métriques.</p>
-<table class="numeric">
-<tr><th>Modèle</th><th>Exactitude</th><th>Macro-F1</th><th>Rappel critique</th><th>CPU¹</th></tr>
-<tr><td>BaselineCNN</td><td>70,79 %</td><td>0,2763</td><td>0,00 %</td><td>3,98 ms</td></tr>
-<tr><td>ResNet-18</td><td>97,52 %</td><td>0,9573</td><td>90,48 %</td><td>10,93 ms</td></tr>
-</table>
-<small>¹ Moyennes d’inférence unitaire du benchmark d’origine, hors transfert, stockage et Grad-CAM.</small>
-<figure><div class="flex matrices">
-<table class="numeric"><caption>BaselineCNN</caption>
-<tr><th>Réel / Prédit</th><th>Normal</th><th>Superficiel</th><th>Critique</th></tr>
-<tr><td>Normal</td><td class="diag">143</td><td>0</td><td>0</td></tr>
-<tr><td>Superficiel</td><td>38</td><td class="diag">0</td><td>0</td></tr>
-<tr><td>Critique</td><td>21</td><td>0</td><td class="diag">0</td></tr>
-</table>
-<table class="numeric"><caption>ResNet-18</caption>
-<tr><th>Réel / Prédit</th><th>Normal</th><th>Superficiel</th><th>Critique</th></tr>
-<tr><td>Normal</td><td class="diag">143</td><td>0</td><td>0</td></tr>
-<tr><td>Superficiel</td><td>2</td><td class="diag">35</td><td>1</td></tr>
-<tr><td>Critique</td><td>2</td><td>0</td><td class="diag">19</td></tr>
-</table>
-</div><figcaption>Figure 6. Lignes réelles et colonnes prédites. BaselineCNN classe les 202 images comme normales. ResNet-18 reconnaît 143 pièces normales, 35 défauts superficiels et 19 critiques.</figcaption></figure>
-<figure class="curves"><img src="../results/training_curves.png"><figcaption>Figure 7. Courbes conservées lors de l’entraînement initial. La validation guide le choix du checkpoint. Les pertes des deux modèles utilisent des pondérations différentes.</figcaption></figure>
-<p>Le macro-F1 donne le même poids à chaque classe. Son écart de 0,6810 traduit l’amélioration sur les deux groupes minoritaires. L’exactitude augmente de 26,73 points. La précision critique atteint 19/20, soit 95 %.</p>
+  <header><span class="hdr-left"><img src="assets/logo_enset.png" alt="ENSET"> TileVision AI</span><span>09 / Tests et résultats (1/2)</span></header>
+  <h1>9. Tests et résultats</h1>
+  <h2>9.1 Évaluation quantitative sur le jeu de test (202 images réservées)</h2>
+  <p><code>scripts/evaluate.py</code> recharge les deux réseaux sur CPU, reconstruit les partitions et compare les scores aux checkpoints, à <code>metrics.json</code> et au CSV. Le macro-F1 de validation est reproduit pour chaque modèle retenu. Les temps CPU proviennent du benchmark initial.</p>
+
+  <table class="numeric">
+    <tr><th>Modèle évalué (Test = 202 images)</th><th>Exactitude</th><th>Macro-F1</th><th>Préc. Macro</th><th>Rappel Crit.</th><th>Latence CPU¹</th></tr>
+    <tr><td>BaselineCNN (from scratch, 16 époques)</td><td>70,79 %</td><td>0,2763</td><td>0,2360</td><td>0,00 %</td><td>3,98 ms</td></tr>
+    <tr><td><strong>ResNet-18 amélioré (Transfer Learning)</strong></td><td><strong>97,52 %</strong></td><td><strong>0,9573</strong></td><td><strong>0,9743</strong></td><td><strong>90,48 %</strong></td><td><strong>10,93 ms</strong></td></tr>
+  </table>
+  <small>¹ Moyenne d'inférence unitaire PyTorch sur CPU (hors transport HTTP, encodage PNG Grad-CAM et écriture SQLite).</small>
+
+  <figure>
+    <div class="flex matrices">
+      <table class="numeric">
+        <caption>Matrice de confusion — BaselineCNN</caption>
+        <tr><th>Réel / Prédit</th><th>Normal</th><th>Superficiel</th><th>Critique</th></tr>
+        <tr><td>Normal (143)</td><td class="diag">143</td><td>0</td><td>0</td></tr>
+        <tr><td>Superficiel (38)</td><td>38</td><td class="diag">0</td><td>0</td></tr>
+        <tr><td>Critique (21)</td><td>21</td><td>0</td><td class="diag">0</td></tr>
+      </table>
+      <table class="numeric">
+        <caption>Matrice de confusion — ResNet-18 amélioré</caption>
+        <tr><th>Réel / Prédit</th><th>Normal</th><th>Superficiel</th><th>Critique</th></tr>
+        <tr><td>Normal (143)</td><td class="diag">143</td><td>0</td><td>0</td></tr>
+        <tr><td>Superficiel (38)</td><td>2</td><td class="diag">35</td><td>1</td></tr>
+        <tr><td>Critique (21)</td><td>2</td><td>0</td><td class="diag">19</td></tr>
+      </table>
+    </div>
+    <figcaption>Figure 8. Comparaison des matrices de confusion sur les 202 images du jeu de test. Le macro-F1 augmente de 0,6810. ResNet-18 classe correctement 197 images sur 202. Parmi 20 alertes critiques, 19 sont justes.</figcaption>
+  </figure>
+
+  <figure class="curves">
+    <img src="../results/training_curves.png" alt="Courbes d'entraînement et validation">
+    <figcaption class="center">Figure 9. Tracés d’origine. Le dégel intervient à l’époque 5. Les pertes ont des pondérations différentes. Les valeurs numériques par époque n’ont pas été archivées lors de cet entraînement.</figcaption>
+  </figure>
 </section>
+
+<!-- PAGE 11 : SECTION 9 (PARTIE 2) -->
 <section class="errors">
-<header>09 / Analyse des erreurs</header>
-<h1>Deux cassures classées normales</h1>
-<p class="lead">Les deux faux négatifs critiques appartiennent à MT_Break. Les trois autres erreurs concernent des défauts superficiels, dont deux sont prédits normaux et un critique.</p>
-<div class="flex">
-<figure><img src="../results/errors/exp1_num_98080.jpg"><figcaption>Cas A · Original</figcaption></figure>
-<figure><img src="../results/errors/exp1_num_98080.png"><figcaption>Grad-CAM · Normal</figcaption></figure>
-</div><div class="flex">
-<figure><img src="../results/errors/exp3_num_116981.jpg"><figcaption>Cas B · Original</figcaption></figure>
-<figure><img src="../results/errors/exp3_num_116981.png"><figcaption>Grad-CAM · Normal</figcaption></figure>
-</div>
-<small>Figure 8. Les cartes expliquent la classe prédite à tort. A correspond à exp1_num_98080.jpg, B à exp3_num_116981.jpg. Scores « normal » respectifs de 79,54 % et 76,96 %.</small>
-<h2>Interpréter la carte avec prudence</h2>
-<p>Les gradients du logit prédit par rapport aux activations du dernier bloc résiduel sont moyennés spatialement. Ces coefficients pondèrent les cartes de caractéristiques. Après ReLU, le résultat est interpolé puis superposé à l’image [3]. Les couleurs chaudes repèrent les zones qui contribuent au score. Leur étendue ne mesure ni la taille ni la gravité du défaut.</p>
-<aside class="caution">Le seuil de 85 % aurait signalé ces deux cas. Deux observations sur le jeu de test ne suffisent pas à valider un seuil. Il faut le choisir sur une validation distincte puis mesurer les erreurs et la charge de relecture sur de nouvelles pièces.</aside>
-<h2>Contrôles de l’application</h2>
-<p>Les 16 tests Pytest et 9 tests Vitest ont réussi. Chromium a exécuté le build de production aux largeurs de 390, 820 et 1 440 pixels avec une base temporaire. Le parcours a couvert trois images, la validation opérateur, l’export filtré et la gestion d’une image corrompue et d’une coupure de service.</p>
-<small>Le navigateur a transmis ses requêtes au client ASGI de FastAPI en mémoire. Cet essai ne mesure pas le réseau, le proxy Vite ou les conteneurs. Les temps affichés en capture sont propres à l’exécution.</small>
+  <header><span class="hdr-left"><img src="assets/logo_enset.png" alt="ENSET"> TileVision AI</span><span>09 / Analyse des erreurs &amp; Suite de tests</span></header>
+  <h2>9.2 Analyse des erreurs critiques et interprétation Grad-CAM</h2>
+  <p>Sur les cinq erreurs totales de ResNet-18, trois concernent des défauts superficiels (2 prédits normaux, 1 critique) et <b>deux cassures réelles (<code>MT_Break</code>) ont été classées à tort comme normales</b> avec des confiances modérées de 79,54 % et 76,96 %. Les cartes représentent la contribution spatiale au score « normal ». Elles ne prouvent pas la cause des erreurs.</p>
+
+  <div class="flex">
+    <figure><img src="../results/errors/exp1_num_98080.jpg" alt="Cas A original"><figcaption class="center">Cas A · <code>exp1_num_98080.jpg</code> (Break)</figcaption></figure>
+    <figure><img src="../results/errors/exp1_num_98080.png" alt="Cas A Grad-CAM"><figcaption class="center">Grad-CAM · prédit normal (79,54 %)</figcaption></figure>
+    <figure><img src="../results/errors/exp3_num_116981.jpg" alt="Cas B original"><figcaption class="center">Cas B · <code>exp3_num_116981.jpg</code> (Break)</figcaption></figure>
+    <figure><img src="../results/errors/exp3_num_116981.png" alt="Cas B Grad-CAM"><figcaption class="center">Grad-CAM · prédit normal (76,96 %)</figcaption></figure>
+  </div>
+  <small>Figure 10. Analyse des deux faux négatifs critiques. Dans les deux cas, le seuil d'alerte de 85 % déclenche une demande de relecture humaine dans l'interface.</small>
+
+  <h2>9.3 Sensibilité aux images proches</h2>
+  <p>Pour chaque paire entre partitions, nous recherchons une corrélation de Pearson supérieure à 0,99 sur les intensités réduites à 32 × 32 et à 0,50 sur les détails à 224 × 224 après soustraction d’un flou gaussien. Ces seuils exploratoires signalent 89 paires, dont 41 images de test distinctes proches de l’entraînement ou de la validation. En écartant ces 41 images après coup, ResNet-18 classe correctement <b>157 cas sur 161</b> (macro-F1 de 0,9512) et détecte <b>14 défauts critiques sur 16</b>. Ce sous-ensemble ne garantit pas l’indépendance physique des pièces.</p>
+  <h2>9.4 Tests automatisés et parcours dans Chromium</h2>
+  <p>Les <b>21 tests Pytest</b> couvrent les prédictions, les comparaisons, les erreurs et la persistance. Les <b>13 tests Vitest</b>, Oxlint, TypeScript et le build passent. Chromium a parcouru les six écrans en 320, 390, 820, 1 024 et 1 440 px, avec FastAPI via ASGI puis Uvicorn HTTP/1.1 sur sockets locales. Les ports TCP et le moteur Docker étaient inaccessibles. Seule la configuration Compose a été validée.</p>
+
+  <figure>
+    <img class="term-shot" src="screenshots/09-tests-terminal.png" alt="Extraits du journal des validations">
+    <figcaption class="center">Figure 11. Extraits des sorties réelles. Le journal figure dans docs/validation.txt. Les erreurs HTTP 400 et réseau ont été déclenchées volontairement.</figcaption>
+  </figure>
 </section>
+
+<!-- PAGE 12 : SECTION 10 -->
 <section>
-<header>10 / Discussion et bibliographie</header>
-<h1>10. Limites et perspectives</h1>
-<div class="flex summary">
-<article><b class="stat">19 / 21</b>Défauts critiques reconnus</article>
-<article><b class="stat">2 / 21</b>Cassures manquées</article>
-<article><b class="stat">1 / 20</b>Alertes critiques injustifiées</article>
-</div>
-<h2>Portée de l’évaluation</h2>
-<p>Les 21 images critiques du test constituent un faible effectif. Un seul cas change le rappel de près de 4,76 points. La diversité limitée des éclairages et des matériaux empêche de transposer directement les performances à une nouvelle ligne de production.</p>
-<p>L’évaluation porte sur des images stratifiées par type visuel. Un protocole complémentaire devrait séparer les lots, les pièces physiques et les sessions d’acquisition pour mesurer la généralisation hors de cette collection.</p>
-<h2>Travaux prioritaires</h2>
-<p><b>1. Valider les étiquettes.</b> Faire annoter la sévérité par plusieurs spécialistes, documenter leurs désaccords et comparer la gravité retenue aux critères de qualité du matériau.</p>
-<p><b>2. Comparer des stratégies.</b> Isoler l’effet du préentraînement et des poids de classes sur plusieurs graines. Calibrer les scores sur la validation et mesurer le coût des fausses alertes.</p>
-<p><b>3. Étudier la localisation.</b> Exploiter les masques PNG pour entraîner une segmentation et comparer sa précision spatiale aux cartes Grad-CAM sur des pièces indépendantes.</p>
-<aside><b>Conclusion</b><br>Le transfert d’apprentissage associé au rééquilibrage améliore le tri des classes rares dans ce corpus. Les deux cassures manquées justifient le maintien d’un contrôle humain. Le prototype n’établit aucune certification de conformité industrielle.</aside>
-<h2>Références</h2>
-<div class="refs">
-<p>[1] Y. Huang, C. Qiu et K. Yuan. <i>Surface defect saliency of magnetic tile.</i> The Visual Computer. <a href="https://doi.org/10.1007/s00371-018-1588-5">DOI 10.1007/s00371-018-1588-5</a>. <a href="https://www.kaggle.com/datasets/alex000kim/magnetic-tile-surface-defects">Copie Kaggle utilisée</a>.</p>
-<p>[2] K. He, X. Zhang, S. Ren et J. Sun. <i>Deep Residual Learning for Image Recognition.</i> CVPR, 2016. <a href="https://arxiv.org/abs/1512.03385">arXiv 1512.03385</a>.</p>
-<p>[3] R. R. Selvaraju et al. <i>Grad-CAM: Visual Explanations from Deep Networks via Gradient-Based Localization.</i> ICCV, 2017. <a href="https://arxiv.org/abs/1610.02391">arXiv 1610.02391</a>.</p>
-</div>
+  <header><span class="hdr-left"><img src="assets/logo_enset.png" alt="ENSET"> TileVision AI</span><span>10 / Limites, perspectives &amp; références</span></header>
+  <h1>10. Limites et perspectives</h1>
+
+  <div class="flex summary">
+    <article><b class="stat">19 / 21</b>Défauts critiques détectés (90,48 %)</article>
+    <article><b class="stat">2 / 21</b>Cassures manquées (faux négatifs)</article>
+    <article><b class="stat">1 / 20</b>Fausse alerte critique (précision 95 %)</article>
+  </div>
+
+  <h2>Portée et limites du prototype</h2>
+  <p><b>1. Risque de faux négatif critique :</b> Bien que le rappel sur <code>defaut_critique</code> atteigne 90,48 %, deux cassures ont échappé au classifieur sur un support restreint de 21 images (où chaque image pèse 4,76 points). En environnement industriel réel, l'application doit rester un outil d'assistance et imposer une contre-visite humaine sur toute prédiction inférieure à 85 %.</p>
+  <p><b>2. Représentativité et résolution :</b> Le jeu de données comporte des clichés en niveaux de gris acquis sur banc contrôlé, avec seulement 142 exemples critiques et 32 images <i>Fray</i>. Un changement de caméra, d'éclairage ou de matériau nécessite un réajustement, et le redimensionnement à 224×224 peut atténuer les micro-fissures très fines.</p>
+  <p><b>3. Absence d'étalonnage probabiliste :</b> Les scores softmax expriment une confiance relative non calibrée ; le seuil d'alerte à 85 % est une règle ergonomique d'interface qui devra être calibrée sur une partition de validation dédiée.</p>
+
+  <h2>Perspectives d'évolution prioritaires</h2>
+  <p><b>1. Exploitation des 1 344 masques PNG exclus :</b> Entraîner un modèle de segmentation sémantique (<i>U-Net</i> ou <i>DeepLabv3</i>) pour localiser géométriquement les fissures au pixel près et comparer la couverture obtenue aux cartes Grad-CAM.</p>
+  <p><b>2. Calibration asymétrique et résolution supérieure :</b> Ajuster le seuil de décision sur la classe critique (ex. alerte dès p &ge; 0,25) pour tendre vers 100 % de rappel critique, évaluer des architectures à plus haute résolution (384×384) et valider sur des lots physiques indépendants.</p>
+  <p><b>3. Industrialisation MLOps :</b> Intégrer une boucle d'apprentissage actif exploitant les avis opérateurs enregistrés dans SQLite, exporter le modèle en ONNX Runtime et déployer la pile <code>compose.yaml</code> derrière une authentification et un contrôle d'accès.</p>
+
+  <aside>Le gain observé sur ce corpus justifie l’étude de ResNet-18 comme aide à la lecture. Les deux défauts critiques manqués et la proximité de certaines photos rendent indispensable une évaluation par pièce ou par lot avant tout usage en production.</aside>
+
+  <h2>Références bibliographiques</h2>
+  <div class="refs">
+    <p>[1] Y. Huang, C. Qiu et K. Yuan. <i>Surface defect saliency of magnetic tile.</i> The Visual Computer, 2018. <a href="https://doi.org/10.1007/s00371-018-1588-5">DOI: 10.1007/s00371-018-1588-5</a> · Jeu Kaggle : <a href="https://www.kaggle.com/datasets/alex000kim/magnetic-tile-surface-defects">alex000kim/magnetic-tile-surface-defects</a>.</p>
+    <p>[2] K. He, X. Zhang, S. Ren et J. Sun. <i>Deep Residual Learning for Image Recognition.</i> IEEE Conference on Computer Vision and Pattern Recognition (CVPR), 2016. <a href="https://arxiv.org/abs/1512.03385">arXiv:1512.03385</a>.</p>
+    <p>[3] R. R. Selvaraju, M. Cogswell, A. Das, R. Vedantam, D. Parikh et D. Batra. <i>Grad-CAM: Visual Explanations from Deep Networks via Gradient-Based Localization.</i> ICCV, 2017. <a href="https://arxiv.org/abs/1610.02391">arXiv:1610.02391</a>.</p>
+  </div>
 </section>
-</body></html>
+
+</body>
+</html>
