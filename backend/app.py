@@ -10,6 +10,8 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.openapi.docs import get_swagger_ui_html
+from fastapi.staticfiles import StaticFiles
 
 from backend.api.routes import router
 from backend.database import Store
@@ -30,28 +32,56 @@ async def lifespan(app: FastAPI):
     state.metrics = json.loads(Path(os.getenv("METRICS_PATH", ROOT / "models/metrics.json")).read_text())
     state.device = os.getenv("INFERENCE_DEVICE", "cpu")
     state.model_loaded = False
+    state.baseline = state.predictor = None
+
+    def load(path):
+        predictor = Predictor(path, state.mapping, state.device)
+        recorded = state.metrics["models"][predictor.meta["architecture"]]
+        for field in ("test_metrics", "training_meta", "inference_time_ms_cpu"):
+            if predictor.meta[field] != recorded[field]:
+                raise ValueError(f"Checkpoint incompatible avec metrics.json ({field})")
+        return predictor
+
     try:
-        state.predictor = Predictor(os.getenv("MODEL_PATH", ROOT / "models/best_model.pth"),
-                                    state.mapping, state.device)
+        state.predictor = load(os.getenv("MODEL_PATH", ROOT / "models/best_model.pth"))
         state.model_loaded = True
         log.info("Loaded %s on %s", state.predictor.meta["architecture"], state.device)
     except Exception:
         log.exception("Checkpoint unavailable")
+    if state.model_loaded and state.predictor.meta["architecture"] == "resnet18_improved":
+        try:
+            baseline = load(os.getenv("BASELINE_PATH", ROOT / "models/baseline_model.pth"))
+            if baseline.meta["architecture"] != "baseline_cnn":
+                raise ValueError("Expected BaselineCNN")
+            state.baseline = baseline
+        except Exception:
+            log.exception("Baseline unavailable, comparison disabled")
     yield
-    state.predictor = None
+    state.baseline = state.predictor = None
     state.model_loaded = False
 
 
-app = FastAPI(title="TileVision AI", version="2.0.0", lifespan=lifespan,
+app = FastAPI(title="TileVision AI", docs_url=None, version="2.1.0", lifespan=lifespan,
               description="Inspection de tuiles magnétiques par PyTorch avec Grad-CAM.")
 app.include_router(router)
+app.mount("/swagger", StaticFiles(directory=ROOT / "backend/static/swagger"), name="swagger")
+
+
+@app.get("/docs", include_in_schema=False)
+def swagger():
+    """Keep the interactive documentation usable during an offline demonstration."""
+    return get_swagger_ui_html(openapi_url=app.openapi_url, title="TileVision AI · API",
+                               swagger_js_url="/swagger/swagger-ui-bundle.js",
+                               swagger_css_url="/swagger/swagger-ui.css",
+                               swagger_favicon_url="/swagger/favicon-32x32.png",
+                               swagger_ui_parameters={"validatorUrl": None})
 
 
 @app.middleware("http")
 async def access_log(request: Request, call_next):
     started = time.perf_counter()
     size = request.headers.get("content-length", "0")
-    if request.url.path == "/predict" and (not size.isdigit() or len(size) > 16 or
+    if request.url.path in {"/predict", "/compare"} and (not size.isdigit() or len(size) > 16 or
                                             int(size) > MAX_IMAGE_SIZE_BYTES + 65536):
         return JSONResponse({"detail": "Fichier trop volumineux (10 Mo maximum)."}, status_code=400)
     try:

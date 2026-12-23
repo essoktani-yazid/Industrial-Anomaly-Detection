@@ -4,7 +4,8 @@ from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, Upl
 from fastapi.responses import FileResponse, StreamingResponse
 
 from backend.preprocessing import MAX_IMAGE_SIZE_BYTES, get_preprocessing_spec
-from backend.schemas import (Detail, Feedback, HealthResponse, History, Label, ModelInfo,
+from backend.services.inference import compare_image
+from backend.schemas import (ComparisonPrediction, Detail, Feedback, HealthResponse, History, Label, ModelInfo,
                              PredictResponse, Stats, Summary)
 
 router = APIRouter()
@@ -38,7 +39,8 @@ def model_info(request: Request, predictor=Depends(ready)):
     mapping, metrics = state.mapping, state.metrics
     arch = predictor.meta["architecture"]
     models = metrics["models"]
-    return dict(framework="PyTorch", pytorch_version=metrics["pytorch_version"],
+    return dict(comparison_available=state.baseline is not None,
+                framework="PyTorch", pytorch_version=metrics["pytorch_version"],
                 architecture=arch, architecture_description=models[arch]["architecture_label"],
                 classes=[dict(id=i, name=k, display_name=mapping["display_names"][k],
                               description=mapping["descriptions"][k],
@@ -58,6 +60,16 @@ def predict(request: Request, file: UploadFile = File(...), include_gradcam: boo
     """Analyse et enregistre une image. La confiance est un score softmax."""
     return predictor.predict(file.file.read(MAX_IMAGE_SIZE_BYTES + 1), file.filename,
                              file.content_type, include_gradcam, request.app.state.store)
+
+
+@router.post("/compare", response_model=dict[str, ComparisonPrediction])
+def compare(request: Request, file: UploadFile = File(...), predictor=Depends(ready)):
+    """Compare les scores de BaselineCNN et de ResNet-18 sans écrire dans l’historique."""
+    baseline = request.app.state.baseline
+    if baseline is None:
+        raise HTTPException(503, "Les deux modèles sont nécessaires pour la comparaison.")
+    return compare_image((predictor, baseline), file.file.read(MAX_IMAGE_SIZE_BYTES + 1),
+                         file.filename, file.content_type)
 
 
 def filters(q: str = Query("", max_length=150), label: Label | None = None,

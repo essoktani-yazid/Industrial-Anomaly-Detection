@@ -35,6 +35,13 @@ class PredictResponse(BaseModel):
     gradcam_base64: str | None = None
 
 
+class ComparisonPrediction(BaseModel):
+    predicted_class: Label
+    confidence: float = Field(ge=0, le=1)
+    top_3: list[TopPrediction]
+    inference_time_ms: float
+
+
 class HealthResponse(BaseModel):
     """Réponse de l'endpoint GET /health."""
 
@@ -93,6 +100,7 @@ class Stats(BaseModel):
 
 
 class ModelInfo(BaseModel):
+    comparison_available: bool
     framework: str
     pytorch_version: str
     architecture: str
