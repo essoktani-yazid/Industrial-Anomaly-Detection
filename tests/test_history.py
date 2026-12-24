@@ -73,3 +73,28 @@ def test_content_and_type(tmp_path, monkeypatch):
         assert c.post("/predict", files={"file": ("fake.png", image, "image/png")}).status_code == 415
         assert c.get("/assets/unknown").status_code == 404
         assert "access-control-allow-origin" not in c.get("/health", headers={"Origin": "https://other.invalid"}).headers
+
+
+def test_optional_baseline(tmp_path, monkeypatch):
+    monkeypatch.setenv("DATABASE_PATH", str(tmp_path / "optional.db"))
+    monkeypatch.setenv("BASELINE_PATH", str(tmp_path / "absent.pth"))
+    data = (ROOT / "samples/exemple_1.jpg").read_bytes()
+    with TestClient(app) as c:
+        assert c.get("/health").json()["model_loaded"]
+        assert not c.get("/model-info").json()["comparison_available"]
+        assert c.post("/compare", files={"file": ("x.jpg", data, "image/jpeg")}).status_code == 503
+        assert c.post("/predict", files={"file": ("x.jpg", data, "image/jpeg")}).status_code == 200
+        assert c.get("/stats").json()["total"] == 1
+
+
+def test_metrics_incompatible_with_checkpoint(tmp_path, monkeypatch):
+    import json
+    metrics = json.loads((ROOT / "models/metrics.json").read_text())
+    metrics["models"]["resnet18_improved"]["test_metrics"]["accuracy"] = 1
+    path = tmp_path / "invalid.json"
+    path.write_text(json.dumps(metrics))
+    monkeypatch.setenv("DATABASE_PATH", str(tmp_path / "mismatch.db"))
+    monkeypatch.setenv("METRICS_PATH", str(path))
+    with TestClient(app) as c:
+        assert not c.get("/health").json()["model_loaded"]
+        assert c.get("/model-info").status_code == 500

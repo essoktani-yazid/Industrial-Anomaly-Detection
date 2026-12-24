@@ -179,3 +179,51 @@ def test_predict_when_model_unloaded_returns_500(client: TestClient) -> None:
         assert response.status_code == 500
     finally:
         app.state.model_loaded = prev_loaded
+
+
+def test_compare_matches_models_without_persisting(client):
+    from backend.preprocessing import preprocess_image_bytes
+    import torch
+
+    before = client.get("/stats").json()
+    assert client.get("/model-info").json()["comparison_available"]
+    predictors = (app.state.predictor, app.state.baseline)
+    for n in range(1, 4):
+        data = (PROJECT_ROOT / f"samples/exemple_{n}.jpg").read_bytes()
+        tensor, _ = preprocess_image_bytes(data)
+        response = client.post("/compare", files={"file": ("x.jpg", data, "image/jpeg")})
+        assert response.status_code == 200
+        assert set(response.json()) == {"resnet18_improved", "baseline_cnn"}
+        for predictor in predictors:
+            result = response.json()[predictor.meta["architecture"]]
+            with torch.no_grad():
+                probabilities = predictor.model(tensor.to(predictor.device)).softmax(1)[0].tolist()
+            top = result["top_3"]
+            assert [v["probability"] for v in top] == pytest.approx(sorted(probabilities, reverse=True), abs=1e-6)
+            assert [v["class_name"] for v in top] == [
+                predictor.meta["class_names"][i] for i in sorted(range(3), key=probabilities.__getitem__, reverse=True)]
+            assert result["predicted_class"] == top[0]["class_name"]
+            assert result["confidence"] == top[0]["probability"]
+    assert predictors == (app.state.predictor, app.state.baseline)
+    assert client.get("/stats").json() == before
+
+
+def test_compare_rejects_invalid_input(client):
+    before = client.get("/stats").json()
+    for name, mime, status in [("bad.jpg", "image/jpeg", 400), ("bad.txt", "text/plain", 415)]:
+        assert client.post("/compare", files={"file": (name, b"bad", mime)}).status_code == status
+    assert client.post("/compare").status_code == 422
+    assert client.get("/stats").json() == before
+
+
+def test_reference_gradcam_and_scores(client):
+    source = PROJECT_ROOT / "samples/exemple_1.jpg"
+    payload = client.post("/predict", files={"file": (source.name, source.read_bytes(), "image/jpeg")}).json()
+    expected = Image.open(PROJECT_ROOT / "results/example_cam.png").convert("RGB")
+    actual = Image.open(io.BytesIO(base64.b64decode(payload["gradcam_base64"])))
+    from PIL import ImageChops, ImageStat
+    assert actual.size == expected.size == Image.open(source).size
+    assert max(ImageStat.Stat(ImageChops.difference(actual, expected)).mean) < 0.5
+    assert payload["confidence"] == payload["probabilities"][payload["predicted_class"]]
+    assert payload["confidence_percent"] == payload["top_3"][0]["probability_percent"]
+    assert payload["total_processing_time_ms"] >= payload["inference_time_ms"]
