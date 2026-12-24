@@ -1,8 +1,8 @@
 import {useState} from 'react'
 import {ArrowUpRight} from 'lucide-react'
 import {ResponsiveContainer,BarChart,Bar,PieChart,Pie,Cell,XAxis,YAxis,Tooltip,CartesianGrid} from 'recharts'
-import {classes,colors,labels,type Statistics,type Row,type Model} from '../types'
-import {asset,percent,stamp} from '../services/api'
+import {classes,colors,labels,type Statistics,type Row,type Label} from '../types'
+import {percent,stamp} from '../services/api'
 import {Heading,Badge,Start,Export,useData} from '../components/shared'
 
 export function Dashboard(){
@@ -14,7 +14,7 @@ export function Dashboard(){
     {!s.total?<div className="card empty">Aucune inspection enregistrée. Les statistiques apparaîtront après la première analyse.</div>:<>
       <div className="grid kpis">
         <div className="card"><span>Inspections réalisées</span><strong>{s.total}</strong></div>
-        {classes.map(k=><div className="card" key={k}><Badge value={k}/><strong>{s.counts[k]}</strong></div>)}
+        {classes.map(k=><a className="card" key={k} href={"#historique/"+k} title={"Voir les inspections · "+labels[k]}><Badge value={k}/><strong>{s.counts[k]} <ArrowUpRight size={16}/></strong></a>)}
       </div>
       <div className="grid charts">
         <section className="card">
@@ -44,8 +44,8 @@ export function Dashboard(){
   </>
 }
 
-export function Log(){
-  const [query,filter]=useState({q:'',label:'',start:'',end:''})
+export function Log({initial}:{initial?:string}){
+  const [query,filter]=useState({q:'',label:classes.includes(initial as Label)?initial||'':'',start:'',end:''})
   const [offset,go]=useState(0)
   const search=new URLSearchParams(Object.entries(query).filter(([,v])=>v)).toString()
   const {data,pending}=useData<{total:number,items:Row[]}>('/history?limit=10&offset='+offset+'&'+search)
@@ -59,11 +59,12 @@ export function Log(){
     <section className="card log">
       <div className="filters">
         <label>Rechercher<input type="search" maxLength={150} placeholder="Nom de fichier" {...field('q')}/></label>
-        <label>Classe<select {...field('label')}><option value="">Toutes les classes</option>
+        <label>Classe prédite<select {...field('label')}><option value="">Toutes les classes</option>
           {classes.map(k=><option key={k} value={k}>{labels[k]}</option>)}</select></label>
         <label>Du<input type="date" {...field('start')}/></label>
         <label>Au<input type="date" {...field('end')}/></label>
       </div>
+      {search&&<button className="clear" onClick={()=>{filter({q:'',label:'',start:'',end:''});go(0)}}>Effacer les filtres</button>}
       {!data?pending:!data.total?<div className="empty">{search?'Aucune inspection pour ces critères.':'Aucune inspection enregistrée.'}</div>:<>
         <div className="table"><table>
           <thead><tr>{['Image','Date et heure','Classe','Confiance','Durée','Avis','Détail'].map(t=><th key={t}>{t}</th>)}</tr></thead>
@@ -84,69 +85,3 @@ export function Log(){
   </>
 }
 
-function Confusion({name, matrix}:{name:string, matrix:number[][]}) {
-  const keys = ['Normal', 'Superficiel', 'Critique']
-  return <div>
-    <h3>{name}</h3>
-    <div className="table">
-      <table className="matrix" aria-label={'Matrice de confusion de '+name}>
-        <thead><tr><th>Réel / Prédit</th>{keys.map(k=><th key={k}>{k}</th>)}</tr></thead>
-        <tbody>{matrix.map((row,i)=><tr key={keys[i]}>
-          <th scope="row">{keys[i]}</th>
-          {row.map((count,j)=><td key={keys[j]} className={i===j?'hit':count?'miss':''}>{count}</td>)}
-        </tr>)}</tbody>
-      </table>
-    </div>
-  </div>
-}
-
-export function ModelPage(){
-  const {data:m,pending}=useData<Model>('/model-info')
-  if(!m)return pending
-  const d=m.dataset_summary
-  const cm=m.models.resnet18_improved.test_metrics.confusion_matrix
-  const display=(name:string)=>name==='baseline_cnn'?'BaselineCNN':'ResNet-18'
-  return <>
-    <Heading title="Modèles et évaluation" tag={'Fiche technique · '+m.framework}/>
-    <div className="grid columns model">
-      <section className="card">
-        <h2>Magnetic Tile Surface Defects</h2>
-        <p>{d.total_images_used.toLocaleString('fr-FR')} images · {d.split_sizes.train} en entraînement, {d.split_sizes.val} en validation et {d.split_sizes.test} en test.</p>
-        {m.classes.map(c=><div className="paired" key={c.name}>
-          <Badge value={c.name}/><span>{c.source_folders.map(f=>f.replace('MT_','')).join(', ')} · {d.target_class_counts[c.name]}</span>
-        </div>)}
-        <small>{m.mapping_note}</small>
-      </section>
-      <section className="card">
-        <h2>Performance sur le jeu de test</h2>
-        <div className="table"><table>
-          <thead><tr><th>Modèle</th><th>Exactitude</th><th>Macro-F1</th><th>Rappel critique</th></tr></thead>
-          <tbody>{Object.entries(m.models).map(([key,{test_metrics:t}])=>
-            <tr key={key}><td>{display(key)}</td><td>{percent(t.accuracy)}</td>
-              <td>{t.macro_f1.toFixed(4).replace('.',',')}</td><td>{percent(t.critical_recall)}</td></tr>)}</tbody>
-        </table></div>
-        <small>Modèle actif · {display(m.architecture)}<br/>Entrées RGB 224 × 224 · Normalisation ImageNet</small>
-      </section>
-    </div>
-    <section className="card block">
-      <h2>Matrices de confusion</h2>
-      <p>BaselineCNN prédit toujours la classe majoritaire. ResNet-18 classe {cm[2][0]} pièces critiques sur {cm[2].reduce((a,b)=>a+b)} comme normales.</p>
-      <div className="grid columns">{Object.entries(m.models).map(([key,v])=>
-        <Confusion key={key} name={display(key)} matrix={v.test_metrics.confusion_matrix}/>
-      )}</div>
-      <small>Chaque ligne correspond à une classe réelle. Les colonnes indiquent la prédiction. La diagonale compte les réponses correctes.</small>
-    </section>
-    <section className="card block">
-      <h2>Architectures et courbes d’apprentissage</h2>
-      {Object.values(m.models).map(v=><p key={v.architecture_label}>{v.architecture_label}</p>)}
-      <a href={asset('training_curves.png')} target="_blank" rel="noreferrer">
-        <img src={asset('training_curves.png')} alt="Pertes et scores par époque · Ouvrir en grand"/>
-      </a>
-    </section>
-    <section className="card block">
-      <h2>Limites d’utilisation</h2>
-      <p className="notice">{m.ai_notice}</p>
-      {m.limitations.map(line=><p key={line}>{line}</p>)}
-    </section>
-  </>
-}

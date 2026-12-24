@@ -80,7 +80,7 @@ footer { border-top:1px solid var(--line); padding:23px 0 }
 .hero p { font-size:16px; margin:21px 0 30px; max-width:45ch }
 .hero .btn { min-height:49px; padding:12px 21px; gap:18px }
 .scope .compare { height:304px }
-.scope img { object-fit:cover }
+.scope img { object-fit:contain }
 figcaption { margin-top:12px; font-size:12px }
 figcaption span { color:var(--body); font-weight:600 }
 .compare,.preview {
@@ -161,23 +161,23 @@ tbody tr:hover { background:var(--paper) }
 .pagination { margin-top:22px }
 .pagination button { min-height:37px; font-size:13px }
 
-/* Scientific record */
-.model p,.block p { font-size:14px }
-.model .paired { padding:6px 0; font-size:13px }
-.model td,.model th,.matrix td,.matrix th { padding:13px 8px }
-.model table { font-size:13px }
-.model th { font-size:10px }
-.block { margin-top:24px }
-.block img { display:block; width:100%; margin:20px auto 0 }
-.block .columns { gap:38px; margin:25px 0 18px }
-.matrix { text-align:right; margin-top:14px }
-.matrix th { letter-spacing:0; text-transform:none; font-size:12px }
-.matrix th:first-child { text-align:left }
-.matrix tbody th { background:none; color:var(--body); font-weight:400 }
-.matrix td { font-size:15px; color:var(--meta) }
-.matrix .hit { color:var(--hover); background:var(--soft); font-weight:600 }
-.matrix .miss { color:var(--ink); font-weight:600 }
-
+a.card:hover strong, a.card:hover svg { color:var(--accent) }
+.kpis svg { color:var(--meta) }
+.clear { margin-bottom:20px; color:var(--accent) }
+.log .filters { margin-bottom:18px }
+@media(max-width:720px) {
+  .log .table table,.log tbody,.log tr { display:block }
+  .log thead { position:absolute; clip-path:inset(50%); width:1px; overflow:hidden }
+  .log tbody tr { border-block-start:1px solid var(--line); padding:12px 0; display:grid; grid-template-columns:1fr auto; align-items:center }
+  .log tbody td { border:none; padding:4px 0; font-size:12px }
+  .log tbody td:first-child { grid-column:span 2; max-width:100%; font-size:14px }
+  .log tbody td:nth-child(2) { grid-column:span 2; color:var(--meta) }
+  .log tbody td:nth-child(4),.log tbody td:nth-child(6) { text-align:right }
+  .log tbody td:last-child { display:none }
+  .log tbody td:nth-child(5)::before { content:"Durée · " }
+  .log tbody td:nth-child(6)::before { content:"Avis · " }
+  .actions,.pagination { justify-content:space-between }
+}
 @media(max-width:1120px) {
   .shell { width:93% }
   nav { gap:17px }
@@ -187,7 +187,6 @@ tbody tr:hover { background:var(--paper) }
   .example svg { display:none }
   .example img { height:92px }
   .kpis .card { padding:0 18px }
-  .model { grid-template-columns:1fr }
 }
 @media(max-width:960px) {
   .topbar { flex-wrap:wrap; padding-top:18px }
@@ -216,6 +215,7 @@ tbody tr:hover { background:var(--paper) }
   nav a[aria-current]::after { display:none }
   main.shell { padding:24px 0 35px }
   .hero,.three { grid-template-columns:1fr }
+  .hero { gap:18px }
   .heading { margin-bottom:19px }
   .examples { margin-top:30px; gap:5px; font-size:13px }
   .card { padding:18px }
@@ -242,7 +242,6 @@ tbody tr:hover { background:var(--paper) }
   .filters { gap:10px }
   .filters input,.filters select { padding:9px 7px; font-size:13px; appearance:none }
   .filters label:nth-child(-n+2) { grid-column:span 2 }
-  .matrix th,.matrix td { padding:10px 4px; font-size:11px }
   .caption,footer { font-size:12px }
   footer { flex-direction:column; text-align:center; gap:6px }
 }
