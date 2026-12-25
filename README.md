@@ -6,34 +6,22 @@ TileVision AI helps an operator review a photograph, compare three candidate lab
 
 [Compliance audit in French](docs/audit.md) · [Validation log](docs/validation.txt) · [Video](docs/video_demo.webm) · [Scientific report source](docs/rapport.html) · [Presentation source](scripts/slides.py) · [Demonstration guide](docs/script_video_demo.md) · [Test-set audit](results/audit.json)
 
-![TileVision AI home page with an interactive comparison of a tile and its Grad-CAM overlay](docs/screenshots/01-home.png)
+## Application screenshots
 
-## Why critical recall matters
+The captures below show the current React build and its implemented workflows. Each screenshot is stored in `docs/screenshots/`.
 
-Normal surfaces account for 143 of the 202 test images. A network that calls every surface normal reaches 70.79% accuracy while missing every critical defect. That is exactly what happened with the baseline. We therefore report critical recall and macro-F1 alongside accuracy.
-
-This educational prototype supports human review. Its severity categories are a project assumption, and its predictions cannot certify industrial compliance.
-
-## Operator workflow
-
-1. **Home** introduces the three target classes with real test photographs. The demonstration overlay is generated offline and opening the page never adds an inspection.
-2. **Inspection** accepts a dropped file, a file picker selection or a bundled sample. The browser checks the extension, MIME type and size. The server also decodes the image.
-3. **Results** shows the three ranked softmax scores, a chart, separate inference and processing durations, an interpretation and an original/Grad-CAM slider. An operator can confirm or correct the result and export one record.
-4. **Dashboard** counts recorded predictions by class and active day and reports mean processing time. It starts empty. Repeated inspections count separately.
-5. **History** searches filenames, filters by predicted class and inclusive dates, opens saved results and exports the filtered collection across pages.
-6. **Model Lab** switches between both networks or compares them. Select a class, inspect a confusion cell, normalize by row or explore the learning curves. The Playground posts one image to both networks without changing operator history. Model details and limitations are expandable.
-
-[Class analysis](docs/screenshots/06-model.png) · [Matrices](docs/screenshots/06-matrices.png) · [Learning curves](docs/screenshots/06-learning.png) · [Playground](docs/screenshots/06-playground.png) · [Mobile](docs/screenshots/lab-390.png)
-
-| Inspection | Prediction and explanation |
+| Screen | Capture |
 | --- | --- |
-| ![Image preview](docs/screenshots/02-inspection.png) | ![A real critical prediction](docs/screenshots/03-results.png) |
-| **Recorded activity** | **Searchable history** |
-| ![Dashboard](docs/screenshots/04-dashboard.png) | ![History](docs/screenshots/05-history.png) |
+| **Home**<br>Overview of the inspection task, a real tile and an interactive Grad-CAM example. | ![TileVision AI home screen](docs/screenshots/01-home.png) |
+| **Inspection**<br>Upload or drop a tile image and confirm its preview before inference. | ![Inspection screen with a real image preview](docs/screenshots/02-inspection.png) |
+| **Results and Grad-CAM**<br>Prediction, confidence scores and overlay for a real critical-defect sample. | ![Inspection results with Grad-CAM and class scores](docs/screenshots/03-results.png) |
+| **Dashboard**<br>Recorded inspections by class and active day, with processing-time summary. | ![Dashboard with recorded inspection statistics](docs/screenshots/04-dashboard.png) |
+| **History**<br>Search and filter saved inspections, open a result or export the filtered rows. | ![Searchable inspection history](docs/screenshots/05-history.png) |
+| **Model Lab**<br>Compare ResNet-18 and BaselineCNN with their test-set KPI values and per-class results. | ![Model Lab comparing both evaluated models](docs/screenshots/06-model.png) |
+| **Model Playground**<br>Both models score the same real critical sample. The displayed predictions diverge. | ![Playground comparing real model predictions for the same image](docs/screenshots/06-playground.png) |
+| **Swagger UI**<br>Interactive API documentation, including the comparison endpoint. | ![Swagger UI with the API endpoints](docs/screenshots/08-swagger.png) |
 
-[Actual corrupt image rejection](docs/screenshots/07-error.png) · [Phone layout](docs/screenshots/home-390.png) · [Tablet layout](docs/screenshots/home-820.png)
-
-These captures come from Chromium running the production bundle with a temporary database and the actual model. Playwright relays requests to Uvicorn over HTTP/1.1 socket pairs in the automated browser harness. The Docker Compose stack was separately started and validated on macOS as described below.
+The application also includes interactive confusion matrices and learning-curve views in the Model Lab. Their captures are available in [docs/screenshots](docs/screenshots/).
 
 ## Architecture
 
