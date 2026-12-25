@@ -33,7 +33,7 @@ This educational prototype supports human review. Its severity categories are a 
 
 [Actual corrupt image rejection](docs/screenshots/07-error.png) · [Phone layout](docs/screenshots/home-390.png) · [Tablet layout](docs/screenshots/home-820.png)
 
-These captures come from Chromium running the production bundle with a temporary database and the actual model. Playwright relays requests to Uvicorn over HTTP/1.1 socket pairs. This checks the real HTTP parser and application without a listening port. TCP, the Vite proxy and Docker start-up remain unverified in this environment.
+These captures come from Chromium running the production bundle with a temporary database and the actual model. Playwright relays requests to Uvicorn over HTTP/1.1 socket pairs in the automated browser harness. The Docker Compose stack was separately started and validated on macOS as described below.
 
 ## Architecture
 
@@ -107,7 +107,18 @@ Open [TileVision AI](http://127.0.0.1:5173). Select a sample, launch the inspect
 
 ### Docker Compose option
 
-With the Docker engine running, execute `docker compose up --build`. The web app and API use the same ports as above. Nginx forwards `/api/` requests to the backend container. SQLite uses the named volume `inspections`, separate from the native database. Stop with `docker compose down`. Compose configuration was validated locally. Container startup still requires verification on a running Docker engine.
+Docker Compose was started and validated on macOS. The backend reported **Healthy**, the frontend was **Up**, `/health` returned HTTP 200 with `model_loaded: true`, and the loaded architecture was `resnet18_improved` (ResNet-18).
+
+From the project root, run:
+
+```bash
+docker compose up --build -d
+docker compose ps
+curl --fail http://127.0.0.1:8000/health
+curl --fail --head http://127.0.0.1:5173/
+```
+
+Open [TileVision AI](http://127.0.0.1:5173). Nginx forwards `/api/` requests to FastAPI. SQLite uses the named `inspections` volume. Follow startup logs with `docker compose logs --follow`, then stop the stack with `docker compose down`.
 
 ### Configuration and persistence
 
