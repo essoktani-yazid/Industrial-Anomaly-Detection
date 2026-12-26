@@ -36,3 +36,7 @@ python -m scripts.aggregate_grouped --runs .local-training --output experiments/
 Les scores chiffrés, poids du candidat et graphiques ne sont publiés qu'après les trois exécutions et leur vérification. Voir `RESULTS.md` lorsqu'il sera généré. Les contrôles reproduisent les matrices et indicateurs à partir des prédictions, et vérifient les empreintes des poids et de la partition.
 
 Le code de production et le rapport historique ne doivent pas être interprétés comme utilisant ces futurs poids avant promotion. Toute évolution des résultats doit être reportée dans les captures, le PDF et la présentation.
+
+## Exécution persistante (GitHub Actions)
+
+Le workflow `scientific-training.yml` peut exécuter les trois graines en parallèle sur des CPU GitHub. Il est déclenché par un commit volontaire du fichier `RUN_TRAINING` sur `scientific-improvements`, ou manuellement si le workflow est installé sur la branche par défaut. Les poids et résultats vérifiés sont committés automatiquement sur cette seule branche une fois les trois jobs terminés. Cette exécution peut consommer plusieurs heures de minutes GitHub Actions ; vérifier le quota avant lancement.
