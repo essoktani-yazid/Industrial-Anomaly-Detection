@@ -81,7 +81,7 @@ export function Playground({available}:{available:boolean}){
           <p>Choisissez un exemple ou une photo de tuile. Les deux réseaux reçoivent exactement les mêmes pixels normalisés.</p>
           <p>Comparez leurs trois scores et le temps d’inférence. Un score élevé ne garantit pas une bonne réponse.</p>
         </div>}
-        <small>Scores softmax non calibrés. Cet essai ne modifie ni l’historique ni les statistiques.</small>
+        <small>Scores issus des modèles actifs ; consulter le Model Lab pour la calibration. Cet essai ne modifie ni l’historique ni les statistiques.</small>
       </div>
     </div>
   </>

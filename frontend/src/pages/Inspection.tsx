@@ -142,7 +142,7 @@ function Report({id}:{id:number}){
             <LabelList dataKey="probability_percent" position="right" formatter={(v:number)=>String(v).replace('.',',')+' %'} fill="var(--ink)" fontSize={12}/>
           </Bar>
         </BarChart></ResponsiveContainer></div>
-        <small>Inférence en {r.inference_time_ms.toFixed(1).replace('.',',')} ms · Score softmax non calibré</small>
+        <small>Inférence en {r.inference_time_ms.toFixed(1).replace('.',',')} ms · Score du modèle</small>
       </section>
     </div>
     <p className="notice">Une pièce classée normale peut présenter une cassure. Confirmez le résultat par un contrôle visuel. <a href="#modele">Examiner les erreurs du modèle</a></p>
