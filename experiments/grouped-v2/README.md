@@ -33,9 +33,9 @@ done
 python -m scripts.aggregate_grouped --runs .local-training --output experiments/grouped-v2
 ```
 
-Les scores chiffrés, poids du candidat et graphiques ne sont publiés qu'après les trois exécutions et leur vérification. Voir `RESULTS.md` lorsqu'il sera généré. Les contrôles reproduisent les matrices et indicateurs à partir des prédictions, et vérifient les empreintes des poids et de la partition.
+Les trois entraînements et le job de publication ont réussi. Consulter les [résultats vérifiés](RESULTS.md), [les métriques par graine](seed_metrics.csv) et [l’agrégation](aggregate.json). Les poids et figures du candidat prédésigné (graine 42) sont publiés dans [candidate/](candidate/). Les contrôles reproduisent les matrices et indicateurs à partir des prédictions, et vérifient les empreintes des poids et de la partition.
 
-Le code de production et le rapport historique ne doivent pas être interprétés comme utilisant ces futurs poids avant promotion. Toute évolution des résultats doit être reportée dans les captures, le PDF et la présentation.
+Le code de production et le rapport historique ne doivent pas être interprétés comme utilisant les nouveaux poids avant promotion. Toute évolution des résultats doit être reportée dans les captures, le PDF et la présentation.
 
 ## Exécution persistante (GitHub Actions)
 
