@@ -1,0 +1,56 @@
+{
+  "seeds": [
+    42,
+    123,
+    2027
+  ],
+  "deployment_seed": 42,
+  "split_sha256": "0d940a1b2613c92235d747a7b804fc8b079f106874bbde33dcee9e0949c59015",
+  "fixed_test": true,
+  "metrics": {
+    "baseline_cnn": {
+      "accuracy": {
+        "mean": 0.3797333333333333,
+        "sample_std": 0.2001921660138911
+      },
+      "macro_f1": {
+        "mean": 0.26496666666666663,
+        "sample_std": 0.07870967750749161
+      },
+      "critical_recall": {
+        "mean": 0.19046666666666667,
+        "sample_std": 0.09525000437445309
+      },
+      "test_ece_before": {
+        "mean": 0.14332133333333333,
+        "sample_std": 0.11562188305996979
+      },
+      "test_ece_after": {
+        "mean": 0.16679333333333335,
+        "sample_std": 0.08872315183949075
+      }
+    },
+    "resnet18_improved": {
+      "accuracy": {
+        "mean": 0.9725333333333334,
+        "sample_std": 0.02144115979450119
+      },
+      "macro_f1": {
+        "mean": 0.9606333333333333,
+        "sample_std": 0.027639163036049658
+      },
+      "critical_recall": {
+        "mean": 0.9047666666666667,
+        "sample_std": 0.0476500087443154
+      },
+      "test_ece_before": {
+        "mean": 0.06106466666666666,
+        "sample_std": 0.002405269284993537
+      },
+      "test_ece_after": {
+        "mean": 0.021962333333333334,
+        "sample_std": 0.017913961994303028
+      }
+    }
+  }
+}
