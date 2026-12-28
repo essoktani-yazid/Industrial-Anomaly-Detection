@@ -1,0 +1,5 @@
+Authorized scientific experiment — grouped-v2
+Date: 2026-12-30
+Seeds: 42, 123, 2027
+Protocol: frozen grouped train/validation/test split, both architectures, calibration on validation, held-out test evaluation.
+Use standard Linux runners and configured per-job time limits.

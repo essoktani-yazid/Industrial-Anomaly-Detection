@@ -6,6 +6,17 @@ TileVision AI helps an operator review a photograph, compare three candidate lab
 
 [Compliance audit in French](docs/audit.md) · [Validation log](docs/validation.txt) · [Video](docs/video_demo.webm) · [Scientific report source](docs/rapport.html) · [Presentation source](scripts/slides.py) · [Demonstration guide](docs/script_video_demo.md) · [Test-set audit](results/audit.json)
 
+## Scientific improvement protocol
+
+The [grouped, multi-seed experiment](experiments/grouped-v2/README.md) is complete. See the [verified results](experiments/grouped-v2/RESULTS.md), [per-seed metrics](experiments/grouped-v2/seed_metrics.csv) and [aggregate](experiments/grouped-v2/aggregate.json). All three runs in the [training workflow](https://github.com/essoktani-yazid/Industrial-Anomaly-Detection/actions/runs/52768409457) succeeded, and the frozen manifest and checkpoint hashes were verified before publication.
+
+| Model | Test accuracy (mean ± sample SD) | Macro-F1 (mean ± sample SD) | Critical recall (mean ± sample SD) |
+|---|---:|---:|---:|
+| Weighted reference CNN | 37.97% ± 20.02 pp | 26.50% ± 7.87 pp | 19.05% ± 9.53 pp |
+| Fine-tuned ResNet-18 | 97.25% ± 2.14 pp | 96.06% ± 2.76 pp | 90.48% ± 4.77 pp |
+
+The predeclared seed-42 candidate has test accuracy 97.94%, macro-F1 96.63%, critical recall 90.48% (19/21), and ECE reduced from 5.96% to 1.71% with validation-only temperature fitting. The three seeds share one 194-image test set; variability is across training seeds, not independent datasets. Visual groups do not establish physical part/lot independence. The historical results below are for a different split and must not be directly compared with these scores. Launch the verified candidate explicitly with the commands in the experiment README; the historical default and deliverables remain separate until integration and documentation are finalized.
+
 ## Application screenshots
 
 The captures below show the current React build and its implemented workflows. Each screenshot is stored in `docs/screenshots/`.
@@ -61,7 +72,7 @@ For the assessed version extract the submission archive and open `TileVisionAI_P
 Alternatively, clone a published revision and run commands from the project root.
 
 ```bash
-git clone https://github.com/ImaneMekkaoui1/Industrial-Anomaly-Detection.git
+git clone https://github.com/essoktani-yazid/Industrial-Anomaly-Detection.git
 cd Industrial-Anomaly-Detection
 ```
 

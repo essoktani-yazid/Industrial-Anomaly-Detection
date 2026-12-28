@@ -1,0 +1,3 @@
+modele,architecture,accuracy,macro_f1,macro_precision,macro_recall,rappel_defaut_critique,f1_defaut_critique,temps_inference_ms_cpu
+baseline_cnn,"BaselineCNN pondéré (3 blocs, from scratch)",0.3196,0.2409,0.268,0.2516,0.1905,0.1231,19.1
+resnet18_improved,"ResNet-18 ImageNet, fine-tuning, tête régularisée et loss pondérée",0.9794,0.9663,0.9697,0.9634,0.9048,0.9268,46.08

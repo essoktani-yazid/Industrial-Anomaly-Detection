@@ -98,3 +98,44 @@ def test_metrics_incompatible_with_checkpoint(tmp_path, monkeypatch):
     with TestClient(app) as c:
         assert not c.get("/health").json()["model_loaded"]
         assert c.get("/model-info").status_code == 500
+
+
+def test_candidate_activation_with_verified_weights(tmp_path, monkeypatch):
+    """Use a test fixture temperature, never claim it is a learned calibration."""
+    import hashlib
+    import json
+    import shutil
+    import torch
+
+    candidate = tmp_path / "candidate"
+    (candidate / "models").mkdir(parents=True)
+    (candidate / "samples").mkdir()
+    model = candidate / "models/best_model.pth"
+    shutil.copy2(ROOT / "models/baseline_model.pth", model)
+    shutil.copy2(ROOT / "samples/exemple_1.jpg", candidate / "samples/exemple_1.jpg")
+    meta = json.loads((ROOT / "models/metrics.json").read_text())
+    meta["protocol"] = "grouped-v2"
+    recorded = meta["models"]["baseline_cnn"]
+    recorded["sha256"] = hashlib.sha256(model.read_bytes()).hexdigest()
+    recorded["calibration"] = {"fit_partition": "val", "temperature": 2.0}
+    (candidate / "models/metrics.json").write_text(json.dumps(meta))
+    monkeypatch.setenv("TILEVISION_ARTIFACT_ROOT", str(candidate))
+    with TestClient(app) as c:
+        assert c.get("/health").json()["model_loaded"]
+        assert app.state.predictor.calibration_applied
+        assert app.state.predictor.temperature == 2.0
+        assert app.state.store.path == candidate / "results/predictions.db"
+        assert c.get("/assets/exemple_1.jpg").content == (candidate / "samples/exemple_1.jpg").read_bytes()
+        from backend.preprocessing import preprocess_image_bytes
+        image = (candidate / "samples/exemple_1.jpg").read_bytes()
+        tensor, _ = preprocess_image_bytes(image)
+        with torch.no_grad():
+            expected = (app.state.predictor.model(tensor) / 2.0).softmax(1).max().item()
+        result = c.post("/predict?include_gradcam=false", files={"file": ("x.jpg", image, "image/jpeg")}).json()
+        assert abs(result["confidence"] - expected) < 1e-6
+        assert "Score calibré" in result["message"]
+    # A mismatched checksum must disable the candidate instead of serving stale weights.
+    recorded["sha256"] = "bad"
+    (candidate / "models/metrics.json").write_text(json.dumps(meta))
+    with TestClient(app) as c:
+        assert not c.get("/health").json()["model_loaded"]

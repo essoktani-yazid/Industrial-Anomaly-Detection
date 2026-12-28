@@ -199,6 +199,13 @@ function Technical({m}:{m:Model}){
       <p>Le découpage sépare les fichiers. Des vues très proches apparaissent dans plusieurs partitions. Une validation sur des lots distincts reste nécessaire.</p>
       {m.limitations.map(line=><p key={line}>{line}</p>)}
     </details>
+    <details><summary>Calibration des scores</summary>
+      {networks.map(k=>{
+        const c=m.models[k].calibration
+        return <p key={k}>{modelNames[k]} : {c?<>température {decimal(c.temperature)} (ajustée sur validation) · ECE test {decimal(c.test_before.ece_15)} avant / {decimal(c.test_after.ece_15)} après.</>:'scores softmax non calibrés.'}</p>
+      })}
+      <p>La confiance ne garantit pas la justesse de la prédiction sur des lots externes.</p>
+    </details>
     <small>{m.ai_notice}</small>
   </div>
 }

@@ -1,0 +1,529 @@
+{
+  "project": "Projet 3 : Classification d'anomalies industrielles",
+  "protocol": "grouped-v2",
+  "seed": 2027,
+  "split_seed": 42,
+  "split_sha256": "0d940a1b2613c92235d747a7b804fc8b079f106874bbde33dcee9e0949c59015",
+  "framework": "PyTorch",
+  "pytorch_version": "2.15.0+cpu",
+  "training_device": "cpu",
+  "batch_size": 32,
+  "warmup_epochs": 4,
+  "epochs_requested": {
+    "baseline": 16,
+    "finetune": 20
+  },
+  "best_model_file": "models/best_model.pth",
+  "baseline_model_file": "models/baseline_model.pth",
+  "active_architecture": "resnet18_improved",
+  "preprocessing": {
+    "input_size": [
+      3,
+      224,
+      224
+    ],
+    "spatial_resolution": "224x224",
+    "color_mode": "RGB (conversion systématique L/RGBA -> RGB à 3 canaux)",
+    "resize_strategy": "Resize bilinéaire direct (224x224) sans recadrage pour préserver les défauts en bordure",
+    "normalization": {
+      "method": "Standardisation ImageNet par canal après mise à l'échelle [0, 1]",
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ]
+    },
+    "max_upload_size_mb": 10,
+    "accepted_formats": [
+      ".bmp",
+      ".jpeg",
+      ".jpg",
+      ".png",
+      ".tif",
+      ".tiff",
+      ".webp"
+    ]
+  },
+  "dataset": {
+    "source": "alex000kim/magnetic-tile-surface-defects",
+    "total_images_used": 1344,
+    "excluded_png_masks": 1344,
+    "duplicate_images_removed": 0,
+    "raw_folder_counts": {
+      "MT_Blowhole": 115,
+      "MT_Break": 85,
+      "MT_Crack": 57,
+      "MT_Fray": 32,
+      "MT_Free": 952,
+      "MT_Uneven": 103
+    },
+    "target_class_counts": {
+      "etat_normal": 952,
+      "defaut_superficiel": 250,
+      "defaut_critique": 142
+    },
+    "split_sizes": {
+      "train": 957,
+      "val": 193,
+      "test": 194
+    },
+    "split_class_counts": {
+      "train": {
+        "etat_normal": 680,
+        "defaut_superficiel": 176,
+        "defaut_critique": 101
+      },
+      "val": {
+        "etat_normal": 136,
+        "defaut_superficiel": 37,
+        "defaut_critique": 20
+      },
+      "test": {
+        "etat_normal": 136,
+        "defaut_superficiel": 37,
+        "defaut_critique": 21
+      }
+    },
+    "class_weights_train": {
+      "etat_normal": 0.4691,
+      "defaut_superficiel": 1.8125,
+      "defaut_critique": 3.1584
+    },
+    "grouping": {
+      "coarse_pairs": 948,
+      "flagged_pairs": 208,
+      "unique_decoded": 1344,
+      "groups": 1167,
+      "largest_group": 5,
+      "split_seed": 42,
+      "cross_partition_flagged_pairs": 0,
+      "coarse_threshold": 0.99,
+      "detail_threshold": 0.5,
+      "method": "stratified_group_7fold_5_1_1",
+      "scope": "Visual groups are not verified physical tile or lot IDs"
+    }
+  },
+  "models": {
+    "baseline_cnn": {
+      "architecture_label": "BaselineCNN pondéré (3 blocs, from scratch)",
+      "training_meta": {
+        "best_epoch": 11,
+        "best_val_macro_f1": 0.3378,
+        "epochs_trained": 16
+      },
+      "history": {
+        "train_loss": [
+          1.1471,
+          1.1417,
+          1.1292,
+          1.1294,
+          1.1304,
+          1.1325,
+          1.1323,
+          1.1322,
+          1.1266,
+          1.1302,
+          1.1281,
+          1.129,
+          1.1278,
+          1.1294,
+          1.1303,
+          1.1263
+        ],
+        "val_loss": [
+          1.1309,
+          1.1316,
+          1.1316,
+          1.1309,
+          1.1295,
+          1.1261,
+          1.1269,
+          1.1243,
+          1.1267,
+          1.1265,
+          1.126,
+          1.1265,
+          1.128,
+          1.1276,
+          1.1267,
+          1.1268
+        ],
+        "train_acc": [
+          0.3271,
+          0.3804,
+          0.3626,
+          0.4033,
+          0.4086,
+          0.232,
+          0.2999,
+          0.3354,
+          0.2821,
+          0.3229,
+          0.348,
+          0.3177,
+          0.2842,
+          0.4368,
+          0.302,
+          0.3135
+        ],
+        "val_acc": [
+          0.1036,
+          0.3679,
+          0.513,
+          0.5803,
+          0.1917,
+          0.3161,
+          0.2642,
+          0.2383,
+          0.3264,
+          0.2228,
+          0.5959,
+          0.1244,
+          0.2176,
+          0.2694,
+          0.4767,
+          0.2902
+        ],
+        "val_macro_f1": [
+          0.0724,
+          0.2527,
+          0.2918,
+          0.3149,
+          0.1072,
+          0.2153,
+          0.2226,
+          0.2343,
+          0.3015,
+          0.1888,
+          0.3378,
+          0.1146,
+          0.2147,
+          0.2173,
+          0.3007,
+          0.2321
+        ]
+      },
+      "test_metrics": {
+        "loss": 1.1006,
+        "accuracy": 0.6031,
+        "macro_f1": 0.3529,
+        "weighted_f1": 0.5832,
+        "macro_precision": 0.3634,
+        "macro_recall": 0.353,
+        "critical_recall": 0.0952,
+        "critical_precision": 0.0909,
+        "critical_f1": 0.093,
+        "confusion_matrix": [
+          [
+            109,
+            12,
+            15
+          ],
+          [
+            26,
+            6,
+            5
+          ],
+          [
+            15,
+            4,
+            2
+          ]
+        ],
+        "per_class_report": {
+          "etat_normal": {
+            "precision": 0.7267,
+            "recall": 0.8015,
+            "f1_score": 0.7622,
+            "support": 136
+          },
+          "defaut_superficiel": {
+            "precision": 0.2727,
+            "recall": 0.1622,
+            "f1_score": 0.2034,
+            "support": 37
+          },
+          "defaut_critique": {
+            "precision": 0.0909,
+            "recall": 0.0952,
+            "f1_score": 0.093,
+            "support": 21
+          }
+        }
+      },
+      "inference_time_ms_cpu": 22.93,
+      "calibration": {
+        "temperature": 0.25,
+        "fit_partition": "val",
+        "validation_before": {
+          "nll": 1.081462,
+          "ece_15": 0.255311,
+          "brier": 0.655342
+        },
+        "validation_after": {
+          "nll": 1.037442,
+          "ece_15": 0.233313,
+          "brier": 0.627423
+        },
+        "test_before": {
+          "nll": 1.083149,
+          "ece_15": 0.258771,
+          "brier": 0.656399
+        },
+        "test_after": {
+          "nll": 1.043934,
+          "ece_15": 0.242283,
+          "brier": 0.630629
+        }
+      },
+      "sha256": "2dd549090ee38676dd204d8951c1b3138c1ea03ae8208ab46e2e4c5d26fbaabe"
+    },
+    "resnet18_improved": {
+      "architecture_label": "ResNet-18 ImageNet, fine-tuning, tête régularisée et loss pondérée",
+      "training_meta": {
+        "best_epoch": 23,
+        "best_val_macro_f1": 0.9942,
+        "epochs_trained": 24
+      },
+      "history": {
+        "train_loss": [
+          1.175,
+          1.1175,
+          1.0773,
+          1.0429,
+          1.2187,
+          0.937,
+          0.744,
+          0.5888,
+          0.4943,
+          0.4396,
+          0.4508,
+          0.3691,
+          0.3678,
+          0.3434,
+          0.3094,
+          0.2987,
+          0.2827,
+          0.2586,
+          0.2821,
+          0.2748,
+          0.2549,
+          0.2408,
+          0.2768,
+          0.2462
+        ],
+        "val_loss": [
+          1.0672,
+          1.0411,
+          1.0471,
+          1.0301,
+          0.9627,
+          0.8975,
+          0.6655,
+          0.5632,
+          0.3681,
+          0.4093,
+          0.4194,
+          0.2886,
+          0.2693,
+          0.2665,
+          0.2588,
+          0.2436,
+          0.2386,
+          0.2373,
+          0.2315,
+          0.2352,
+          0.2384,
+          0.2328,
+          0.2314,
+          0.235
+        ],
+        "train_acc": [
+          0.372,
+          0.418,
+          0.4347,
+          0.5434,
+          0.4117,
+          0.5862,
+          0.7241,
+          0.7994,
+          0.86,
+          0.8861,
+          0.8913,
+          0.9404,
+          0.93,
+          0.9509,
+          0.953,
+          0.9739,
+          0.9687,
+          0.9781,
+          0.9749,
+          0.9791,
+          0.9812,
+          0.9843,
+          0.9843,
+          0.9916
+        ],
+        "val_acc": [
+          0.2798,
+          0.7358,
+          0.6943,
+          0.772,
+          0.6995,
+          0.5648,
+          0.715,
+          0.8031,
+          0.9171,
+          0.9067,
+          0.943,
+          0.9741,
+          0.9637,
+          0.9637,
+          0.9845,
+          0.9741,
+          0.9793,
+          0.9845,
+          0.9948,
+          0.9948,
+          0.9948,
+          0.9948,
+          0.9948,
+          0.9896
+        ],
+        "val_macro_f1": [
+          0.269,
+          0.6123,
+          0.4685,
+          0.5261,
+          0.5628,
+          0.5093,
+          0.6521,
+          0.7411,
+          0.8853,
+          0.8614,
+          0.9123,
+          0.9607,
+          0.9476,
+          0.9505,
+          0.9724,
+          0.9646,
+          0.9702,
+          0.9792,
+          0.9942,
+          0.9942,
+          0.9942,
+          0.9942,
+          0.9942,
+          0.9814
+        ]
+      },
+      "test_metrics": {
+        "loss": 0.0699,
+        "accuracy": 0.9897,
+        "macro_f1": 0.985,
+        "weighted_f1": 0.9897,
+        "macro_precision": 0.9888,
+        "macro_recall": 0.9817,
+        "critical_recall": 0.9524,
+        "critical_precision": 1.0,
+        "critical_f1": 0.9756,
+        "confusion_matrix": [
+          [
+            135,
+            1,
+            0
+          ],
+          [
+            0,
+            37,
+            0
+          ],
+          [
+            1,
+            0,
+            20
+          ]
+        ],
+        "per_class_report": {
+          "etat_normal": {
+            "precision": 0.9926,
+            "recall": 0.9926,
+            "f1_score": 0.9926,
+            "support": 136
+          },
+          "defaut_superficiel": {
+            "precision": 0.9737,
+            "recall": 1.0,
+            "f1_score": 0.9867,
+            "support": 37
+          },
+          "defaut_critique": {
+            "precision": 1.0,
+            "recall": 0.9524,
+            "f1_score": 0.9756,
+            "support": 21
+          }
+        }
+      },
+      "inference_time_ms_cpu": 57.59,
+      "calibration": {
+        "temperature": 0.4506252313054151,
+        "fit_partition": "val",
+        "validation_before": {
+          "nll": 0.090395,
+          "ece_15": 0.069796,
+          "brier": 0.023611
+        },
+        "validation_after": {
+          "nll": 0.029873,
+          "ece_15": 0.004705,
+          "brier": 0.012687
+        },
+        "test_before": {
+          "nll": 0.102161,
+          "ece_15": 0.06384,
+          "brier": 0.024699
+        },
+        "test_after": {
+          "nll": 0.07071,
+          "ece_15": 0.00699,
+          "brier": 0.01577
+        }
+      },
+      "sha256": "d6e7099e57c5f0409daa03374dfb42b99e839c14220d321d5b629384ffbca82d"
+    }
+  },
+  "exported_test_samples": [
+    {
+      "sample_file": "samples/exemple_1.jpg",
+      "original_filename": "exp2_num_265639.jpg",
+      "raw_category": "MT_Crack",
+      "target_class": "defaut_critique"
+    },
+    {
+      "sample_file": "samples/exemple_2.jpg",
+      "original_filename": "exp2_num_346332.jpg",
+      "raw_category": "MT_Free",
+      "target_class": "etat_normal"
+    },
+    {
+      "sample_file": "samples/exemple_3.jpg",
+      "original_filename": "exp2_num_542.jpg",
+      "raw_category": "MT_Uneven",
+      "target_class": "defaut_superficiel"
+    }
+  ],
+  "limitations": [
+    "Risque de faux négatif critique : validation humaine indispensable.",
+    "Les groupes visuels ne sont pas des identifiants de pièces ou de lots physiques.",
+    "Le jeu de test est issu d'un seul domaine et le regroupement par gravité est pédagogique.",
+    "Les probabilités calibrées sont évaluées sur ce corpus uniquement ; pas de garantie externe."
+  ],
+  "runtime_seconds": 5124.0,
+  "platform": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43"
+}

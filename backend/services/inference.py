@@ -1,6 +1,7 @@
 """One instance per model per process. Serialize forward passes while Grad-CAM hooks exist."""
 import base64
 import io
+import math
 import threading
 import time
 from pathlib import Path
@@ -28,6 +29,15 @@ class Predictor:
             raise ValueError("Checkpoint incompatible avec le prétraitement ou les classes")
         self.device, self.mapping, self.meta = device, mapping, meta
         self.lock = threading.Lock()
+        self.temperature = 1.0
+        self.calibration_applied = False
+
+    def set_temperature(self, value):
+        value = float(value)
+        if not math.isfinite(value) or not .25 <= value <= 8.:
+            raise ValueError("Température de calibration invalide")
+        self.temperature = value
+        self.calibration_applied = True
 
     def classify(self, tensor, image=None):
         """Keep inference and optional Grad-CAM atomic for each shared model."""
@@ -37,7 +47,7 @@ class Predictor:
             tensor = tensor.to(self.device)
             t0 = time.perf_counter()
             with torch.no_grad():
-                probs = self.model(tensor).softmax(1)[0].cpu().tolist()
+                probs = (self.model(tensor) / self.temperature).softmax(1)[0].cpu().tolist()
             duration = (time.perf_counter() - t0) * 1000
             order = sorted(range(len(names)), key=probs.__getitem__, reverse=True)
             overlay = compute_gradcam_overlay_base64(
@@ -63,6 +73,10 @@ class Predictor:
             f"{str(best['probability_percent']).replace('.', ',')} %. {ADVICE[label]} "
             "Ce résultat doit être interprété en tenant compte des limites du modèle."
         )
+        if self.calibration_applied:
+            message += " Score calibré par température sur validation ; non garanti sur de nouveaux lots."
+        else:
+            message += " Score softmax non calibré."
         if best["probability"] < 0.85:
             message += " Confiance limitée (< 85 %), une seconde lecture est recommandée."
         # Persist a portable, metadata-free preview, including for TIFF uploads.

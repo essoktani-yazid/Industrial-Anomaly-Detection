@@ -61,5 +61,6 @@ export interface Experiment {
   test_metrics: Metrics
   inference_time_ms_cpu:number
   training_meta:{best_epoch:number,best_val_macro_f1:number,epochs_trained:number}
+  calibration?:{temperature:number,fit_partition:string,test_before:{ece_15:number},test_after:{ece_15:number}}
   history?:Record<Series,number[]>
 }
