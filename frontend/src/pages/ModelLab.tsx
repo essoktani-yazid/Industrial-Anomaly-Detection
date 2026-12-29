@@ -174,7 +174,7 @@ function Learning({m,keys}:Selection){
           </div>
         })}
         {!raw&&<small>La figure archivée montre les deux réseaux. Le curseur repère une époque. Seuls les meilleurs scores ont été conservés sous forme numérique.</small>}
-        {loss&&<small>La perte de ResNet-18 est pondérée. Les valeurs des deux réseaux ne se comparent pas directement.</small>}
+        {loss&&<small>{m.dataset_summary.grouping?'Les deux réseaux utilisent la même entropie croisée pondérée avec lissage des étiquettes. Les courbes sont issues des entraînements sélectionnés.':'La perte de ResNet-18 est pondérée. Les valeurs des deux réseaux ne se comparent pas directement.'}</small>}
       </div>
     </div>
   </>
@@ -196,7 +196,7 @@ function Technical({m}:{m:Model}){
       <p>{m.mapping_note}</p>
     </details>
     <details><summary>Limites d’utilisation</summary>
-      <p>Le découpage sépare les fichiers. Des vues très proches apparaissent dans plusieurs partitions. Une validation sur des lots distincts reste nécessaire.</p>
+      {d.grouping?<p>Le découpage sépare les groupes visuels : {d.grouping.cross_partition_flagged_pairs} des {d.grouping.flagged_pairs} paires signalées traversent les partitions. Les groupes ne sont pas des identifiants de pièces ou de lots physiques ; une validation externe reste nécessaire.</p>:<p>Le découpage historique sépare les fichiers. Des vues très proches apparaissent dans plusieurs partitions. Une validation sur des lots distincts reste nécessaire.</p>}
       {m.limitations.map(line=><p key={line}>{line}</p>)}
     </details>
     <details><summary>Calibration des scores</summary>

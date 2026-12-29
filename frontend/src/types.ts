@@ -48,7 +48,7 @@ export interface Model {
   mapping_note:string
   inference_time_ms_cpu:number|null
   preprocessing:{spatial_resolution:string,normalization:{mean:number[],std:number[]}}
-  dataset_summary:{total_images_used:number,split_sizes:{train:number,val:number,test:number},target_class_counts:Record<Label,number>}
+  dataset_summary:{total_images_used:number,split_sizes:{train:number,val:number,test:number},target_class_counts:Record<Label,number>,grouping?:{groups:number,flagged_pairs:number,cross_partition_flagged_pairs:number}}
   classes:{name:Label,display_name:string,source_folders:string[]}[]
   models:Record<ModelKey,Experiment>
 }
