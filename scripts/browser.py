@@ -119,7 +119,11 @@ def run(client, page, out):
         expect(page.get_by_alt_text("Superposition Grad-CAM")).to_be_visible()
         if i == 1:
             capture("03-results")
+            page.get_by_role("button", name="Superposition", exact=True).click()
             page.get_by_role("slider").fill("30")
+            expect(page.get_by_role("slider")).to_have_value("30")
+            page.get_by_role("button", name="Côte à côte", exact=True).click()
+            expect(page.get_by_alt_text("Tuile originale")).to_be_visible()
         if i == 1:
             with page.expect_download() as single:
                 page.get_by_text("Exporter en CSV").click()
