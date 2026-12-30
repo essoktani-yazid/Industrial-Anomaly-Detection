@@ -1,7 +1,7 @@
 import {useState,useEffect,useRef} from 'react'
-import {Upload,LoaderCircle,ArrowRight} from 'lucide-react'
+import {Upload,LoaderCircle,ArrowRight,FileImage,ShieldAlert} from 'lucide-react'
 import {BarChart,Bar,Cell,ResponsiveContainer,XAxis,YAxis,LabelList} from 'recharts'
-import {Heading,Badge,Compare,Export,Start,useData} from '../components/shared'
+import {Heading,Badge,ImageEvidence,Export,Start,useData} from '../components/shared'
 import {api,request,percent,sample,stamp,validate} from '../services/api'
 import {classes,labels,colors,type Detail,type Row} from '../types'
 
@@ -51,9 +51,9 @@ export function Inspect({sampleId}:{sampleId?:string}){
   }
   return <>
     <Heading tag="Contrôle qualité" title="Inspection intelligente"/>
-    <div className="grid columns">
-      <section className="card">
-        <h2>Importer une image</h2>
+    <div className="grid columns inspection-grid">
+      <section className="card import-card">
+        <h2><Upload size={19} aria-hidden="true"/>Importer une image</h2>
         <input hidden type="file" ref={input} accept=".jpg,.jpeg,.png,.webp,.bmp,.tif,.tiff" onChange={e=>{choose(e.target.files?.[0]);e.target.value=''}}/>
         <button disabled={busy} className={'drop '+(drag?'hover':'')} onDragOver={e=>{e.preventDefault();hover(true)}} onDragLeave={()=>hover(false)}
           onDrop={e=>{e.preventDefault();hover(false);if(!busy)choose(e.dataTransfer.files[0])}} onClick={()=>input.current?.click()}>
@@ -63,8 +63,8 @@ export function Inspect({sampleId}:{sampleId?:string}){
         <h3>Échantillons de référence</h3>
         <div className="samples">{[1,2,3].map(n=><a href={'#inspection/'+n} key={n}><img src={sample(n)} alt=""/>Exemple 0{n}</a>)}</div>
       </section>
-      <section className="card">
-        <h2>Aperçu</h2>
+      <section className="card preview-card">
+        <h2><FileImage size={19} aria-hidden="true"/>Aperçu</h2>
         {file?<><div className="preview">{preview&&!broken?<img onError={()=>hide(true)} src={preview} alt="Image sélectionnée"/>:
           'Aperçu indisponible. Le service vérifiera le contenu du fichier.'}</div>
           <p className="caption">{file.name} · {(file.size/1024).toFixed(1)} Ko</p></>:
@@ -95,7 +95,7 @@ function Review({data}:{data:Detail}){
     }catch(error){update((error as Error).message)}
     finally{sending(false)}
   }}>
-    <h3>Avis de l’opérateur</h3>
+    <div className="review-header"><h3>Avis de l’opérateur</h3><small>Confirmez ou corrigez la classe prédite.</small></div>
     <select aria-label="Avis" value={status} onChange={e=>set(e.target.value as typeof status)}>
       <option value="correct">Prédiction correcte</option><option value="incorrect">Prédiction incorrecte</option>
     </select>
@@ -121,16 +121,19 @@ function Report({id}:{id:number}){
     <Heading tag={'Inspection Nº '+r.id+'  ·  '+stamp(r.created_at)} title="Résultats d’inspection">
       <div className="actions"><Export query={'id='+id}/><a className="btn primary" href="#inspection">Nouvelle inspection <ArrowRight size={16}/></a></div>
     </Heading>
-    <div className="grid columns">
-      <section className="card">
-        <h2>{r.filename}</h2>
-        {r.original_base64?<Compare src={png+r.original_base64} cam={r.gradcam_base64&&png+r.gradcam_base64}/>:<div className="preview">Image non conservée pour cette ancienne inspection.</div>}
-        {r.gradcam_base64&&<small>Déplacez le curseur. Les couleurs chaudes indiquent les zones qui influencent la classe prédite. La carte ne délimite pas le défaut.</small>}
+    <div className="grid columns diagnosis-grid">
+      <section className="card visual-card">
+        <h2>Preuves visuelles</h2><p className="file-caption">{r.filename}</p>
+        {r.original_base64?<ImageEvidence src={png+r.original_base64} cam={r.gradcam_base64&&png+r.gradcam_base64}/>:<div className="preview">Image non conservée pour cette ancienne inspection.</div>}
+        {r.gradcam_base64&&<small>Les couleurs chaudes indiquent les zones qui influencent la classe prédite. La carte ne délimite pas le défaut.</small>}
       </section>
       <section className="card verdict">
-        <div className="paired"><Badge value={r.predicted_class}/><small>{r.total_processing_time_ms.toFixed(1).replace('.',',')} ms au total</small></div>
-        <div className="score"><span>Confiance du modèle</span><strong>{percent(r.confidence)}</strong></div>
-        <div className="track"><div style={{width:r.confidence*100+'%'}}/></div>
+        <h2>Diagnostic du modèle</h2>
+        <div className={'prediction-block '+r.predicted_class}>
+          <div className="paired"><Badge value={r.predicted_class}/><small>{r.total_processing_time_ms.toFixed(1).replace('.',',')} ms</small></div>
+          <div className="score"><span>Confiance du modèle</span><strong>{percent(r.confidence)}</strong></div>
+          <div className="track"><div style={{width:r.confidence*100+'%'}}/></div>
+        </div>
         <p className={r.confidence<.85?"warning":undefined}>{r.message||'Analyse archivée. Interprétation à confirmer par un opérateur.'}</p>
 
         <h3>Probabilités par classe</h3>
@@ -145,7 +148,7 @@ function Report({id}:{id:number}){
         <small>Inférence en {r.inference_time_ms.toFixed(1).replace('.',',')} ms · Score du modèle</small>
       </section>
     </div>
-    <p className="notice">Une pièce classée normale peut présenter une cassure. Confirmez le résultat par un contrôle visuel. <a href="#modele">Examiner les erreurs du modèle</a></p>
+    <p className="notice"><ShieldAlert size={19} aria-hidden="true"/><span>Une pièce classée normale peut présenter une cassure. Confirmez le résultat par un contrôle visuel. <a href="#modele">Examiner les erreurs du modèle</a></span></p>
     <Review data={r}/>
   </>
 }

@@ -62,6 +62,11 @@ def capture_views(client, page):
         expect(page.get_by_alt_text("Superposition Grad-CAM")).to_be_visible()
         if i == 1:
             shot("03-resultat-gradcam")
+            choose("Superposition")
+            expect(page.get_by_role("slider")).to_be_visible()
+            page.get_by_role("slider").fill("48")
+            shot("03b-resultat-superposition")
+            choose("Côte à côte")
         if expected != sample["target_class"]:
             page.get_by_label("Avis", exact=True).select_option("incorrect")
             page.get_by_label("Classe réelle").select_option(sample["target_class"])
