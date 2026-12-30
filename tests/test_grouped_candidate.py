@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import base64
+import csv
 import hashlib
 import io
 import json
@@ -60,7 +61,11 @@ def test_candidate_metadata_and_checkpoint_integrity(candidate_client):
 
 def test_candidate_predict_and_calibrated_comparison(candidate_client):
     metrics = json.loads(METRICS.read_text())
+    with (CANDIDATE / "results/predictions.csv").open(newline="") as f:
+        recorded = {(row["filename"], row["raw_category"]): row for row in csv.DictReader(f)}
     for sample in metrics["exported_test_samples"]:
+        expected_row = recorded[(sample["original_filename"], sample["raw_category"])]
+        assert expected_row["target_class"] == sample["target_class"]
         path = CANDIDATE / sample["sample_file"]
         data = path.read_bytes()
         tensor, _ = preprocess_image_bytes(data)
@@ -68,7 +73,9 @@ def test_candidate_predict_and_calibrated_comparison(candidate_client):
         response = candidate_client.post("/predict?include_gradcam=true", files=files)
         assert response.status_code == 200
         payload = response.json()
-        assert payload["predicted_class"] == sample["target_class"]
+        # Model errors are part of the published experiment, not API failures.
+        assert payload["predicted_class"] == expected_row["resnet18_improved_prediction"]
+        assert payload["confidence"] == pytest.approx(float(expected_row["resnet18_improved_confidence_calibrated"]), abs=1e-4)
         assert "calibré" in payload["message"]
         assert sum(x["probability"] for x in payload["top_3"]) == pytest.approx(1, abs=1e-5)
         with Image.open(io.BytesIO(base64.b64decode(payload["gradcam_base64"]))) as image:
@@ -78,7 +85,10 @@ def test_candidate_predict_and_calibrated_comparison(candidate_client):
         for model in (app.state.predictor, app.state.baseline):
             with torch.no_grad():
                 expected = (model.model(tensor.to(model.device)) / model.temperature).softmax(1)[0].tolist()
-            result = compare.json()[model.meta["architecture"]]
+            arch = model.meta["architecture"]
+            result = compare.json()[arch]
+            assert result["predicted_class"] == expected_row[f"{arch}_prediction"]
+            assert result["confidence"] == pytest.approx(float(expected_row[f"{arch}_confidence_calibrated"]), abs=1e-4)
             for entry in result["top_3"]:
                 idx = model.meta["class_names"].index(entry["class_name"])
                 assert entry["probability"] == pytest.approx(expected[idx], abs=1e-6)
