@@ -22,7 +22,7 @@ from torch.utils.data import DataLoader
 
 from backend.model_utils import compute_gradcam_overlay_base64
 from backend.preprocessing import get_eval_transform, get_train_transform, get_preprocessing_spec, load_class_mapping
-from scripts.grouped_split import make_grouped_manifest, write_manifest, SPLIT_SEED
+from scripts.grouped_split import load_frozen_manifest, SPLIT_SEED
 from train import (
     MagneticTileDataset, benchmark_cpu_inference_ms, discover_dataset_samples,
     evaluate_model_on_loader, export_test_samples, get_training_device, plot_confusion_matrices,
@@ -71,6 +71,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--data-dir")
     p.add_argument("--seed", type=int, required=True)
+    p.add_argument("--protocol", type=Path, default=Path("experiments/grouped-v2/protocol"))
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--baseline-epochs", type=int, default=16)
     p.add_argument("--warmup-epochs", type=int, default=4)
@@ -89,8 +90,11 @@ def main():
     for path in paths.values():
         path.mkdir(parents=True, exist_ok=True)
     df, stat = discover_dataset_samples(resolve_dataset_dir(args.data_dir), cfg)
-    manifest, edges, grouping = make_grouped_manifest(df, SPLIT_SEED)
-    write_manifest(manifest, edges, grouping, paths["results"])
+    manifest, edges, grouping = load_frozen_manifest(df, args.protocol)
+    # Copy the exact frozen manifest bytes; CSV serialization may vary by pandas version.
+    import shutil
+    for name in ("split.csv", "group_edges.csv", "grouping.json"):
+        shutil.copyfile(args.protocol / name, paths["results"] / name)
     splits = [manifest[manifest.split == split].reset_index(drop=True) for split in ("train", "val", "test")]
     train, val, test = splits
     print("Grouping:", grouping, flush=True)

@@ -144,3 +144,33 @@ def write_manifest(manifest, edges, stats, out: Path):
     manifest.drop(columns="filepath").to_csv(out / "split.csv", index=False, lineterminator="\n")
     edges.to_csv(out / "group_edges.csv", index=False, lineterminator="\n")
     (out / "grouping.json").write_text(json.dumps(stats, indent=2) + "\n")
+
+
+def load_frozen_manifest(df, protocol: Path):
+    """Verify incoming dataset against the published split; never regenerate folds.
+
+    This prevents a scikit-learn version change from silently changing test membership.
+    """
+    import json
+    recorded = pd.read_csv(protocol / "split.csv", dtype={"md5": str, "group_id": str})
+    edges = pd.read_csv(protocol / "group_edges.csv", dtype={"md5_a": str, "md5_b": str})
+    stats = json.loads((protocol / "grouping.json").read_text())
+    columns = ["md5", "filename", "raw_category", "target_class", "label"]
+    if not recorded.md5.is_unique or not df.md5.is_unique:
+        raise ValueError("Duplicate MD5 in dataset or frozen manifest")
+    if set(recorded.md5) != set(df.md5):
+        raise ValueError("Dataset files differ from frozen manifest")
+    merged = recorded.merge(df[columns + ["filepath"]], on=columns, how="left", validate="one_to_one")
+    if merged.filepath.isna().any():
+        raise ValueError("Dataset categories or filenames differ from frozen manifest")
+    if set(merged.split) != {"train", "val", "test"} or merged.groupby("group_id").split.nunique().max() != 1:
+        raise ValueError("Invalid frozen group partition")
+    if not (merged.groupby("split").raw_category.nunique() == merged.raw_category.nunique()).all():
+        raise ValueError("Missing categories in frozen split")
+    lookup = merged.set_index("md5").split
+    a, b = edges.md5_a.map(lookup), edges.md5_b.map(lookup)
+    if a.isna().any() or b.isna().any() or (a != b).any():
+        raise ValueError("Frozen edge crosses splits or references missing image")
+    if len(edges) != stats["flagged_pairs"] or stats["cross_partition_flagged_pairs"] != 0:
+        raise ValueError("Grouping evidence differs from metadata")
+    return merged, edges, stats
