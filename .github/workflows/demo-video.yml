@@ -335,9 +335,8 @@ jobs:
                           alines=[l for l in apilog.splitlines() if ('Uvicorn running' in l or 'Application startup complete' in l or 'Waiting for application startup' in l or 'GET /health' in l)]
                           wlines=[l.strip() for l in webf.read_text().splitlines() if 'VITE' in l or 'Local:' in l or 'vite --host' in l]
                           with sync_playwright() as pw:
-                              browser=pw.chromium.launch(headless=False,args=['--no-sandbox','--kiosk','--window-position=0,0',f'--window-size={W},{H}','--disable-infobars','--disable-features=UsePortalFilePicker','--no-first-run'])
-                              ctx=browser.new_context(no_viewport=True,locale='fr-FR',accept_downloads=True)
-                              page=ctx.new_page()
+                              ctx=pw.chromium.launch_persistent_context(str(Path(td)/'browser-profile'),headless=False,no_viewport=True,locale='fr-FR',accept_downloads=True,args=['--no-sandbox','--kiosk',f'--app={BASE}','--window-position=0,0',f'--window-size={W},{H}','--disable-infobars','--disable-features=UsePortalFilePicker','--no-first-run'])
+                              page=ctx.pages[0] if ctx.pages else ctx.new_page()
                               page.goto(BASE,wait_until='domcontentloaded')
                               expect(page.get_by_text('En ligne',exact=True)).to_be_visible()
                               page.locator('.hero .primary').wait_for(state='visible')
@@ -346,12 +345,20 @@ jobs:
                               geometry=page.evaluate('({w:innerWidth,h:innerHeight,ow:outerWidth,oh:outerHeight,x:screenX,y:screenY,dpr:devicePixelRatio})')
                               print('Fullscreen geometry:',geometry,flush=True)
                               if (geometry['w'],geometry['h'])!=(W,H):
-                                  subprocess.run(['wmctrl','-r',':ACTIVE:','-b','add,fullscreen'],check=True)
-                                  page.wait_for_timeout(700)
+                                  subprocess.run(['xdotool','key','F11'],check=True)
+                                  page.wait_for_timeout(1400)
                                   geometry=page.evaluate('({w:innerWidth,h:innerHeight,ow:outerWidth,oh:outerHeight,x:screenX,y:screenY,dpr:devicePixelRatio})')
-                                  print('Fullscreen geometry after WM request:',geometry,flush=True)
+                                  print('Fullscreen geometry after F11:',geometry,flush=True)
+                              if (geometry['w'],geometry['h'])!=(W,H):
+                                  # Genuine user activation before recording: enter Fullscreen API mode.
+                                  page.evaluate("() => {const b=document.createElement('button');b.id='desktop-fs-start';b.textContent='Plein écran';b.style.cssText='position:fixed;top:160px;left:60px;z-index:2147483647';b.onclick=()=>{document.documentElement.requestFullscreen().catch(console.error);b.remove()};document.body.append(b)}")
+                                  page.locator('#desktop-fs-start').click()
+                                  page.wait_for_timeout(2200)
+                                  geometry=page.evaluate('({w:innerWidth,h:innerHeight,ow:outerWidth,oh:outerHeight,x:screenX,y:screenY,dpr:devicePixelRatio})')
+                                  print('Fullscreen geometry after genuine fullscreen activation:',geometry,flush=True)
                               assert (geometry['w'],geometry['h'],geometry['dpr'])==(W,H,1),geometry
-                              page.wait_for_timeout(550)
+                              # Let the browser's fullscreen instruction vanish before capturing the homepage.
+                              page.wait_for_timeout(3300)
                               recfile=OUT/'TileVision-Demo.mp4'
                               with (OUT/'capture.log').open('w') as log:
                                   recorder=subprocess.Popen(['ffmpeg','-hide_banner','-loglevel','warning','-y','-f','x11grab','-video_size',f'{W}x{H}','-framerate','30','-draw_mouse','1','-i',os.environ['DISPLAY'],'-c:v','libx264','-crf','19','-preset','ultrafast','-threads','2','-pix_fmt','yuv420p','-movflags','+faststart',str(recfile)],stdout=log,stderr=subprocess.STDOUT)
@@ -362,7 +369,7 @@ jobs:
                                   finally:
                                       if recorder.poll() is None:recorder.send_signal(signal.SIGINT)
                                       recorder.wait(timeout=35)
-                                      ctx.close();browser.close()
+                                      ctx.close()
                       finally:
                           for p in (frontend,api):
                               p.terminate()
@@ -376,7 +383,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: tilevision-live-demo-v3
+          name: tilevision-live-demo-v3b
           path: |
             demo-output/TileVision-Demo.mp4
             demo-output/dropdown-*.png
