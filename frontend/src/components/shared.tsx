@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react'
-import {ArrowRight, ChevronsLeftRight, Download, LoaderCircle} from 'lucide-react'
+import {ArrowRight, ChevronsLeftRight, Download, LoaderCircle, Columns2, SlidersHorizontal} from 'lucide-react'
 import {api,request} from '../services/api'
 import {labels,type Label} from '../types'
 
@@ -42,6 +42,19 @@ export function Export({query}:{query:string}){
     }catch(e){set((e as Error).message)}
   }
   return <div><button onClick={download}><Download size={16}/>Exporter en CSV</button>{err&&<p role="alert">{err}</p>}</div>
+}
+export function ImageEvidence({src,cam}:{src:string,cam?:string|null}){
+  const [mode,setMode]=useState<'pair'|'overlay'>('pair')
+  return <>
+    {cam&&<div className="evidence-tools" role="group" aria-label="Mode de visualisation">
+      <button aria-pressed={mode==='pair'} onClick={()=>setMode('pair')}><Columns2 size={16}/>Côte à côte</button>
+      <button aria-pressed={mode==='overlay'} onClick={()=>setMode('overlay')}><SlidersHorizontal size={16}/>Superposition</button>
+    </div>}
+    {cam&&mode==='pair'?<div className="evidence-pair">
+      <figure><div className="evidence-image"><img src={src} alt="Tuile originale"/></div><figcaption>Image originale</figcaption></figure>
+      <figure><div className="evidence-image"><img src={cam} alt="Superposition Grad-CAM"/></div><figcaption>Carte Grad-CAM</figcaption></figure>
+    </div>:<Compare src={src} cam={cam}/>}
+  </>
 }
 export function Compare({src,cam}:{src:string,cam?:string|null}){
   const [pos,set]=useState(48)

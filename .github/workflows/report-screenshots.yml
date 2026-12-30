@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - scripts/capture_report.py
+      - 'frontend/src/**'
       - .github/workflows/report-screenshots.yml
   workflow_dispatch:
 permissions:

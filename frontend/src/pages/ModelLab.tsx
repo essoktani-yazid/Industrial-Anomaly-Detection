@@ -1,6 +1,6 @@
 import {useState} from 'react'
 import {ChartNoAxesColumn,Grid2X2,ChartLine,FlaskConical} from 'lucide-react'
-import {Bar,BarChart,CartesianGrid,ResponsiveContainer,Tooltip,XAxis,YAxis,Line,LineChart,ReferenceLine} from 'recharts'
+import {Bar,BarChart,CartesianGrid,ResponsiveContainer,Tooltip,XAxis,YAxis,Line,LineChart,ReferenceLine,Legend} from 'recharts'
 import {Badge,Heading,useData} from '../components/shared'
 import {asset,percent} from '../services/api'
 import {correct,decimal,modelNames,networks,share} from '../services/metrics'
@@ -9,7 +9,7 @@ import {Playground} from './Playground'
 import '../styles/lab.css'
 
 type Selection={m:Model,keys:ModelKey[]}
-const palette={resnet18_improved:'var(--accent)',baseline_cnn:'var(--meta)'}
+const palette={resnet18_improved:'#075AA8',baseline_cnn:'#64748B'}
 const tabs=[
   ['Par classe',ChartNoAxesColumn],['Matrices',Grid2X2],
   ['Apprentissage',ChartLine],['Playground',FlaskConical]
@@ -32,9 +32,10 @@ function Kpis({m,keys}:Selection){
   })
   return <div className="grid kpis lab-kpis" aria-live="polite">
     {cards.map((title,i)=><div key={title} className="card">
-      <div>{title}</div>
+      <div className="metric-title">{title}</div>
       <strong>{values[0].items[i]}</strong>
-      {values.length===2?<div className="reference"><Network id={values[1].key}/><b>{values[1].items[i]}</b></div>:<small>{values[0].notes[i]}</small>}
+      <small className="main-note">{values[0].notes[i]}</small>
+      {values.length===2?<div className="reference"><Network id={values[1].key}/><b>{values[1].items[i]}</b></div>:null}
     </div>)}
   </div>
 }
@@ -54,11 +55,11 @@ function PerClass({m,keys}:Selection){
     <div className="grid lab-split">
       <div>
         <div className="actions">{keys.map(k=><Network key={k} id={k}/>)}</div>
-        <ResponsiveContainer width="100%" height={215}>
+        <ResponsiveContainer width="100%" height={256}>
           <BarChart data={rows} margin={{top:14,left:0,right:8,bottom:0}} accessibilityLayer>
             <CartesianGrid vertical={false} stroke="var(--line)"/>
-            <XAxis dataKey="name" axisLine={false} tickLine={false} interval={0} tick={{fontSize:11}}/>
-            <YAxis width={42} domain={[0,1]} ticks={[0,.25,.5,.75,1]} tickFormatter={percent} axisLine={false} tickLine={false} tick={{fontSize:11}}/>
+            <XAxis dataKey="name" axisLine={false} tickLine={false} interval={0} tick={{fontSize:12,fill:'var(--body)'}}/>
+            <YAxis width={48} domain={[0,1]} ticks={[0,.25,.5,.75,1]} tickFormatter={percent} axisLine={false} tickLine={false} tick={{fontSize:12,fill:'var(--body)'}}/>
             <Tooltip formatter={(n:number)=>percent(n)} cursor={{fill:'var(--paper)'}}/>
             {keys.map(k=><Bar key={k} dataKey={k} name={modelNames[k]} fill={palette[k]} radius={[4,4,0,0]} maxBarSize={32} isAnimationActive={false}/>)}
           </BarChart>
@@ -142,12 +143,12 @@ function Learning({m,keys}:Selection){
     <div className="grid lab-split">
       <div>
         {raw?<ResponsiveContainer width="100%" height={300}>
-          <LineChart data={data}>
-            <CartesianGrid stroke="var(--line)"/><XAxis dataKey="epoch"/><YAxis width={40}/>
-            <Tooltip labelFormatter={x=>'Époque '+x}/>
+          <LineChart data={data} margin={{left:0,right:16,top:8,bottom:6}} accessibilityLayer>
+            <CartesianGrid vertical={false} stroke="var(--line)"/><XAxis dataKey="epoch" tick={{fontSize:12}} axisLine={false} tickLine={false}/><YAxis width={44} domain={loss?['auto','auto']:[0,1]} tick={{fontSize:12}} axisLine={false} tickLine={false}/>
+            <Tooltip labelFormatter={x=>'Époque '+x}/><Legend wrapperStyle={{fontSize:12}}/>
             <ReferenceLine x={epoch} stroke="var(--ink)"/>
             {keys.flatMap(k=>series.map((s,i)=><Line key={k+s} name={modelNames[k]+' · '+names[s]}
-              dataKey={k+s} stroke={palette[k]} strokeDasharray={!i?'5 4':undefined} dot={false} isAnimationActive={false}/>))}
+              dataKey={k+s} stroke={palette[k]} strokeWidth={2.2} strokeDasharray={!i?'5 4':undefined} dot={false} isAnimationActive={false}/>))}
           </LineChart>
         </ResponsiveContainer>:<>
           {/* The archived Matplotlib figure stores two panels, with no numeric epoch log.
@@ -182,7 +183,8 @@ function Learning({m,keys}:Selection){
 
 function Technical({m}:{m:Model}){
   const d=m.dataset_summary, prep=m.preprocessing
-  return <div className="lab-notes">
+  return <div className="lab-notes card">
+    <h2>Protocole et limites scientifiques</h2>
     <details><summary>Architectures et prétraitement</summary>
       {networks.map(k=><p key={k}>{m.models[k].architecture_label}</p>)}
       <p>Images RGB · {prep.spatial_resolution} pixels · Redimensionnement bilinéaire sans recadrage. Après mise à l’échelle entre 0 et 1, normalisation ImageNet par canal.</p>
@@ -224,7 +226,7 @@ export function ModelPage(){
       </div>}
     </Heading>
     {tab!==3&&<>
-      <div className="lab-context"><Network id={keys[0]}/> <span>Test · {m.dataset_summary.split_sizes.test} images</span></div>
+      <div className="lab-context"><Network id={keys[0]}/> <span>{m.dataset_summary.grouping?'Groupes visuels séparés · ':''}Test · {m.dataset_summary.split_sizes.test} images</span></div>
       <Kpis m={m} keys={keys}/>
     </>}
     <div className="lab-nav" role="group" aria-label="Vues du laboratoire">
