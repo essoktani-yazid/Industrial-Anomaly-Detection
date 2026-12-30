@@ -1,0 +1,44 @@
+name: Report screenshots (grouped-v2)
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/capture_report.py
+      - .github/workflows/report-screenshots.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: report-screenshots-main
+  cancel-in-progress: false
+jobs:
+  capture:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: python -m pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+      - run: npm --prefix frontend ci
+      - run: npm --prefix frontend run build
+      - run: python -m playwright install --with-deps chromium
+      - name: Capture actual grouped-v2 application
+        run: python -m scripts.capture_report
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: grouped-v2-report-screenshots
+          path: docs/screenshots/grouped-v2
+          if-no-files-found: error
+          retention-days: 7
