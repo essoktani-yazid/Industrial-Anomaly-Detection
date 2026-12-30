@@ -5,8 +5,8 @@ import {classes} from '../types'
 
 const references = [
   {id: 2, note: 'Surface sans défaut visible'},
-  {id: 3, note: 'Irrégularité de texture'},
-  {id: 1, note: 'Cassure de la pièce'},
+  {id: 3, note: 'Défaut de surface'},
+  {id: 1, note: 'Fissure ou cassure'},
 ]
 
 export function Home() {
@@ -20,7 +20,7 @@ export function Home() {
       </div>
       <figure className="scope">
         <Compare src={sample(1)} cam={asset('example_cam.png')}/>
-        <figcaption><span>Exemple 01 · Cassure</span>Glissez pour comparer</figcaption>
+        <figcaption><span>Exemple 01 · Défaut critique</span>Glissez pour comparer</figcaption>
       </figure>
     </section>
     <div className="heading examples">

@@ -40,3 +40,14 @@ Le code de production et le rapport historique ne doivent pas être interprété
 ## Exécution persistante (GitHub Actions)
 
 Le workflow `scientific-training.yml` peut exécuter les trois graines en parallèle sur des CPU GitHub. Il est déclenché par un commit volontaire du fichier `RUN_TRAINING` sur `scientific-improvements`, ou manuellement si le workflow est installé sur la branche par défaut. Les poids et résultats vérifiés sont committés automatiquement sur cette seule branche une fois les trois jobs terminés. Cette exécution peut consommer plusieurs heures de minutes GitHub Actions ; vérifier le quota avant lancement.
+
+## Lancer le candidat sans modifier la livraison historique
+
+Après publication réussie des trois graines, depuis la racine du projet :
+
+```bash
+TILEVISION_ARTIFACT_ROOT="$PWD/experiments/grouped-v2/candidate" python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
+npm --prefix frontend run dev -- --host 127.0.0.1 --port 5173
+```
+
+Le backend charge les poids du candidat, vérifie leurs empreintes SHA-256, utilise sa température ajustée sur validation et sert les nouvelles images et figures. Sa base SQLite est distincte de l'historique de la livraison initiale. Sans cette variable, l'application historique utilise ses poids d'origine. La promotion comme version de soutenance reste soumise à validation et à la mise à jour du rapport, des diapositives et de la démonstration.
