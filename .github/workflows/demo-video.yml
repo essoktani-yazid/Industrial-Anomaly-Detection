@@ -1,0 +1,265 @@
+name: TileVision — vidéo de démonstration
+on:
+  push:
+    branches: [demo-video]
+    paths: [.github/workflows/demo-video.yml]
+permissions:
+  contents: read
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: python -m pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+      - run: npm --prefix frontend ci
+      - run: python -m playwright install --with-deps chromium
+      - name: Record the actual grouped-v2 application
+        run: |
+          cat > /tmp/record_tilevision_demo.py <<'PYCODE'
+          import os, json, sys, time, tempfile, subprocess, urllib.request, urllib.error, html
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright, expect
+          
+          ROOT=Path.cwd()
+          OUT=ROOT/'demo-output'
+          OUT.mkdir(exist_ok=True)
+          CANDIDATE=ROOT/'experiments/grouped-v2/candidate'
+          W,H=1600,1000
+          BASE='http://127.0.0.1:5173'
+          API='http://127.0.0.1:8000'
+          def get(url):
+              with urllib.request.urlopen(url,timeout=3) as r:
+                  return json.load(r)
+          def wait_api(url, attempts=160):
+              for _ in range(attempts):
+                  try:return get(url)
+                  except Exception:time.sleep(.5)
+              raise RuntimeError(f'Service indisponible : {url}')
+          def wait_web():
+              for _ in range(100):
+                  try:
+                      with urllib.request.urlopen(BASE,timeout=3) as r:
+                          if r.status==200:return
+                  except Exception:pass
+                  time.sleep(.4)
+              raise RuntimeError('Vite indisponible')
+          CURSOR="""(() => {
+              const init=()=>{if(document.getElementById('demo-pointer-style'))return;
+                const st=document.createElement('style');st.id='demo-pointer-style';
+                st.textContent='#demo-pointer{position:fixed;left:0;top:0;width:19px;height:19px;border:2px solid white;background:#1465b7;border-radius:50%;z-index:2147483647;pointer-events:none;transform:translate(-50%,-50%);box-shadow:0 1px 6px #1e293b88;display:none}#demo-pointer.press{box-shadow:0 0 0 10px #2563eb46,0 1px 6px #1e293b88;transition:box-shadow .13s}';
+                document.head.append(st);const p=document.createElement('div');p.id='demo-pointer';document.body.append(p);
+                document.addEventListener('mousemove',e=>{p.style.display='block';p.style.left=e.clientX+'px';p.style.top=e.clientY+'px'},true);
+                document.addEventListener('mousedown',()=>p.classList.add('press'),true);
+                document.addEventListener('mouseup',()=>setTimeout(()=>p.classList.remove('press'),160),true);
+              }; if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+          })()"""
+          CAPTION="""([tag,line])=>{ let b=document.getElementById('tv-demo-caption');
+           if(!b){b=document.createElement('div');b.id='tv-demo-caption';b.style.cssText='position:fixed;bottom:0;left:0;right:0;height:82px;z-index:2147483645;display:flex;align-items:center;gap:24px;padding:10px 54px;box-sizing:border-box;background:#0e2746;color:#fff;border-top:4px solid #3e9bd6;font:24px/1.35 Inter,Arial,sans-serif;pointer-events:none';document.body.append(b);}
+           b.replaceChildren();let s=document.createElement('span');s.style.cssText='font:700 17px/1.2 Inter,Arial,sans-serif;color:#93c5fd;letter-spacing:.04em;white-space:nowrap;min-width:156px';s.textContent=tag;let p=document.createElement('span');p.textContent=line;b.append(s,p);document.body.style.paddingBottom='90px';
+          }"""
+          STARTUP="""<!doctype html><html lang="fr"><meta charset="utf-8"><body style="margin:0;background:#f4f8fc;color:#102741;font-family:Arial,sans-serif">
+          <main style="width:1380px;margin:62px auto">
+          <div style="padding-bottom:22px;border-bottom:2px solid #d6e4ef;display:flex;align-items:center;justify-content:space-between;color:#1763a3;letter-spacing:.06em;font-size:21px;font-weight:700"><span>TILEVISION AI</span><span>ENSET MOHAMMEDIA · MASTER SDIA</span></div>
+          <div style="margin:32px 0 28px"><div style="font-size:20px;color:#496b8a">PROJET INTÉGRATEUR · DEEP LEARNING &amp; MACHINE LEARNING</div><h1 style="font-size:62px;letter-spacing:-2px;margin:12px 0 16px">Inspection intelligente des tuiles magnétiques</h1><div style="font-size:25px;color:#52667b">Imane Mekkaoui · Yazid Essoktani · Ahmed Douyry</div></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px">
+          <div style="background:#fff;border:1px solid #d6e4ef;border-radius:12px;padding:22px"><div style="color:#1763a3;font-size:20px;font-weight:700">01 / DÉMARRAGE FASTAPI</div><pre id="api" style="margin:18px 0 0;color:#203b51;font:20px/1.48 monospace;white-space:pre-wrap;overflow-wrap:anywhere"></pre></div>
+          <div style="background:#fff;border:1px solid #d6e4ef;border-radius:12px;padding:22px"><div style="color:#1763a3;font-size:20px;font-weight:700">02 / FRONTEND REACT</div><pre id="web" style="margin:18px 0 0;color:#203b51;font:20px/1.48 monospace;white-space:pre-wrap;overflow-wrap:anywhere"></pre><div id="health" style="margin-top:24px;padding:15px;background:#e9f9f1;border-radius:8px;color:#13663e;font-size:24px;font-weight:bold"></div></div>
+          </div><div style="margin:22px 0;font-size:22px;color:#496580">Candidat grouped-v2 · ResNet-18 · graine 42 · jeu de test : 194 images</div></main></body></html>"""
+          END="""<!doctype html><html lang="fr"><meta charset="utf-8"><body style="margin:0;background:#f4f8fc;color:#102741;font-family:Arial,sans-serif">
+          <main style="width:1300px;margin:110px auto"><div style="font-size:21px;color:#1763a3;font-weight:700;letter-spacing:.08em">TILEVISION AI · BILAN DE DÉMONSTRATION</div>
+          <h1 style="font-size:64px;letter-spacing:-2px;margin:22px 0 10px">De l’image à la décision assistée.</h1><p style="font-size:27px;color:#52667b;margin:0 0 50px">Application web réelle, API de prédiction et contrôle humain.</p>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px"><div style="background:white;border:1px solid #d6e4ef;border-radius:13px;padding:27px"><strong style="font-size:42px;color:#1763a3">97,94 %</strong><p style="font-size:24px">Exactitude du candidat</p></div><div style="background:white;border:1px solid #d6e4ef;border-radius:13px;padding:27px"><strong style="font-size:42px;color:#1763a3">19 / 21</strong><p style="font-size:24px">Défauts critiques détectés</p></div><div style="background:white;border:1px solid #d6e4ef;border-radius:13px;padding:27px"><strong style="font-size:42px;color:#1763a3">HTTP 400</strong><p style="font-size:24px">Fichier illisible rejeté</p></div></div>
+          <div style="padding:25px;margin-top:35px;background:#fff6e6;border-left:5px solid #d18713;font-size:25px;line-height:1.4"><b>Limite :</b> deux défauts critiques manqués sur le test. Une confiance élevée ne remplace pas la validation humaine.</div>
+          </main></body></html>"""
+          def run(page, health, apilog, weblog):
+              chapters=[];start=time.monotonic()
+              page.set_default_timeout(20000)
+              def cap(tag,line,secs=0):
+                  page.evaluate(CAPTION,[tag,line])
+                  t=time.monotonic()-start;chapters.append({'time':round(t,2),'chapter':tag,'caption':line})
+                  print(f'{t:6.1f}s {tag} {line}',flush=True)
+                  if secs:page.wait_for_timeout(round(secs*1000))
+              def click(locator):
+                  locator.scroll_into_view_if_needed()
+                  box=locator.bounding_box()
+                  if box:
+                      page.mouse.move(box['x']+box['width']/2,box['y']+box['height']/2,steps=14)
+                      page.wait_for_timeout(150)
+                  locator.click()
+              def nav(label):
+                  click(page.locator('nav').get_by_text(label,exact=True))
+                  page.wait_for_timeout(350)
+                  page.evaluate('window.scrollTo(0,0)')
+              def button(name):
+                  return page.get_by_role('button',name=name,exact=True)
+              def choose_file(path=None,bad=False):
+                  with page.expect_file_chooser() as event:
+                      click(page.locator('button.drop:not(.lab-drop)'))
+                  chooser=event.value
+                  if bad:chooser.set_files({'name':'illisible.jpg','mimeType':'image/jpeg','buffer':b'not-a-valid-jpeg'})
+                  else:chooser.set_files(path)
+              def predict():
+                  with page.expect_response(lambda r:r.request.method=='POST' and '/api/predict' in r.url) as resp:
+                      click(button('Lancer l’inspection'))
+                  return resp.value
+              page.set_content(STARTUP)
+              page.locator('#api').evaluate('(e,s)=>e.textContent=s',apilog)
+              page.locator('#web').evaluate('(e,s)=>e.textContent=s',weblog)
+              page.locator('#health').evaluate('(e,s)=>e.textContent=s',f'GET /health · HTTP 200 · modèle chargé : {str(health["model_loaded"]).lower()}')
+              cap('01 · DÉMARRAGE','Le serveur FastAPI charge les réseaux PyTorch ; le frontend React est accessible.',9)
+              page.goto(BASE)
+              expect(page.get_by_text('En ligne',exact=True)).to_be_visible()
+              cap('01 · ACCUEIL','Le service est en ligne. L’opérateur accède à l’inspection ou à l’évaluation du modèle.',6)
+              click(page.locator('.hero .primary'))
+              expect(page.locator('button.drop:not(.lab-drop)')).to_be_visible()
+              cap('02 · IMPORT','Importer une photographie réelle de tuile magnétique, ou sélectionner un échantillon.',4)
+              choose_file(CANDIDATE/'samples/exemple_1.jpg')
+              expect(page.get_by_alt_text('Image sélectionnée')).to_be_visible()
+              cap('02 · APERÇU','L’image sélectionnée est prévisualisée avant l’envoi au service de prédiction.',6)
+              cap('03 · REQUÊTE','Le bouton lance POST /predict : l’image est transmise par HTTP en multipart/form-data.',2.0)
+              response=predict()
+              assert response.status==200,response.text()
+              result=response.json()
+              expect(page.locator('.verdict .badge')).to_have_text('Défaut critique')
+              expect(page.get_by_alt_text('Superposition Grad-CAM')).to_be_visible()
+              score=page.locator('.score strong').inner_text()
+              cap('03 · RÉSULTAT',f'POST /predict · HTTP {response.status}. Défaut critique, confiance {score}. Les trois probabilités et le temps sont affichés.',9)
+              click(button('Superposition'))
+              expect(page.get_by_role('slider')).to_be_visible()
+              cap('04 · EXPLICABILITÉ','Grad-CAM met en évidence les régions influentes. La carte n’est pas une segmentation du défaut.',3)
+              slider=page.get_by_role('slider')
+              box=slider.bounding_box()
+              if box:
+                  y=box['y']+box['height']/2
+                  page.mouse.move(box['x']+box['width']*.48,y,steps=12)
+                  page.mouse.down()
+                  page.mouse.move(box['x']+box['width']*.85,y,steps=40)
+                  page.wait_for_timeout(600)
+                  page.mouse.move(box['x']+box['width']*.15,y,steps=40)
+                  page.wait_for_timeout(500)
+                  page.mouse.move(box['x']+box['width']*.48,y,steps=30);page.mouse.up()
+              page.wait_for_timeout(1200)
+              click(button('Côte à côte'))
+              page.locator('.review').scroll_into_view_if_needed();page.evaluate('window.scrollTo(0,document.body.scrollHeight)')
+              cap('04 · AVIS HUMAIN','La prédiction peut être confirmée ou corrigée par l’opérateur.',3)
+              click(button('Enregistrer'))
+              expect(page.get_by_text('Avis enregistré',exact=True)).to_be_visible()
+              cap('04 · VALIDATION','L’avis est enregistré séparément de la prédiction.',4)
+              nav('Inspection')
+              choose_file(CANDIDATE/'samples/exemple_2.jpg')
+              expect(page.get_by_alt_text('Image sélectionnée')).to_be_visible()
+              cap('05 · SECOND CAS','Deuxième image du test : elle est annotée comme normale dans le corpus.',5)
+              response2=predict()
+              assert response2.status==200
+              expect(page.locator('.verdict .badge')).to_have_text('Défaut superficiel')
+              page.locator('.review').scroll_into_view_if_needed();page.evaluate('window.scrollTo(0,document.body.scrollHeight)')
+              cap('05 · FAUX POSITIF','Le modèle signale un défaut superficiel. La validation humaine permet de rectifier cette erreur.',5)
+              page.get_by_label('Avis',exact=True).select_option('incorrect')
+              page.get_by_label('Classe réelle').select_option('etat_normal')
+              page.get_by_label('Commentaire').fill('Contrôle humain : classe réelle vérifiée.')
+              cap('05 · CORRECTION','L’opérateur renseigne « État normal », et conserve une trace de la correction.',4)
+              click(button('Enregistrer'))
+              expect(page.get_by_text('Avis enregistré',exact=True)).to_be_visible()
+              cap('05 · TRAÇABILITÉ','Correction enregistrée sans modifier la prédiction originale.',3)
+              nav('Historique')
+              expect(page.locator('tbody tr')).to_have_count(2)
+              cap('06 · HISTORIQUE','Deux inspections enregistrées : résultats, confiance, durée et avis opérateur.',6)
+              page.get_by_label('Classe prédite').select_option('defaut_critique')
+              expect(page.locator('tbody tr')).to_have_count(1)
+              with page.expect_download() as ev:
+                  click(button('Exporter en CSV'))
+              assert 'exemple_1' in ev.value.path().read_text()
+              cap('06 · EXPORT CSV','Un filtre isole les pièces critiques ; l’export CSV contient l’inspection filtrée.',5)
+              nav('Tableau de bord')
+              expect(page.locator('.kpis strong').first).to_have_text('2')
+              cap('06 · SUIVI','Le tableau de bord affiche l’activité réelle de cette session : deux inspections, pas un score de test.',6)
+              nav('Modèle')
+              expect(page.locator('.lab-kpis strong').first).to_have_text('97,94 %')
+              cap('07 · MODEL LAB','Le candidat ResNet-18 atteint 97,94 % d’exactitude sur 194 images de test, contre 31,96 % pour BaselineCNN.',8)
+              click(button('Matrices'))
+              expect(page.locator('table.matrix')).to_have_count(2)
+              page.evaluate('window.scrollTo(0,160)')
+              cap('07 · ÉVALUATION','La matrice de confusion indique 19 défauts critiques détectés sur 21. Deux cassures sont classées normales.',8)
+              nav('Inspection')
+              choose_file(bad=True)
+              expect(page.get_by_text('Aperçu indisponible.',exact=False)).to_be_visible()
+              cap('08 · CAS D’ERREUR','Un fichier illisible porte l’extension JPG : le contenu ne correspond pas à une image.',6)
+              bad=predict()
+              assert bad.status==400,bad.status
+              expect(page.get_by_role('alert')).to_contain_text('HTTP 400')
+              cap('08 · REJET HTTP 400','Le serveur refuse le fichier invalide. Le message d’erreur est affiché sans créer d’inspection.',8)
+              nav('Historique')
+              expect(page.locator('tbody tr')).to_have_count(2)
+              assert get(API+'/stats')['total']==2
+              cap('08 · CONTRÔLE','L’historique contient toujours deux inspections : le rejet ne fausse pas le suivi.',5)
+              page.set_content(END)
+              cap('BILAN','Le projet relie inspection, prédiction, explicabilité, traçabilité et gestion des erreurs. Contrôle humain indispensable.',7)
+              elapsed=time.monotonic()-start
+              (OUT/'chapters.json').write_text(json.dumps({'duration_seconds':elapsed,'chapters':chapters,'health':health,'prediction':{'status':response.status,'confidence_shown':score},'second_status':response2.status,'error_status':bad.status,'inspections':2},ensure_ascii=False,indent=2))
+              print('Recording duration',elapsed,flush=True)
+          
+          def main():
+              assert (CANDIDATE/'models/metrics.json').exists()
+              metrics=json.loads((CANDIDATE/'models/metrics.json').read_text())
+              assert metrics['protocol']=='grouped-v2' and metrics['seed']==42
+              env=dict(os.environ,TILEVISION_ARTIFACT_ROOT=str(CANDIDATE),INFERENCE_DEVICE='cpu',OMP_NUM_THREADS='2')
+              with tempfile.TemporaryDirectory() as td:
+                  env['DATABASE_PATH']=str(Path(td)/'demo.db')
+                  apif=OUT/'api.log';webf=OUT/'frontend.log'
+                  with apif.open('w') as af, webf.open('w') as wf:
+                      api=subprocess.Popen([sys.executable,'-m','uvicorn','backend.app:app','--host','127.0.0.1','--port','8000'],env=env,stdout=af,stderr=subprocess.STDOUT)
+                      frontend=subprocess.Popen(['npm','--prefix','frontend','run','dev','--','--host','127.0.0.1'],env=env,stdout=wf,stderr=subprocess.STDOUT)
+                      try:
+                          health=wait_api(API+'/health')
+                          assert health['model_loaded']
+                          info=get(API+'/model-info')
+                          assert info['dataset_summary']['split_sizes']['test']==194
+                          wait_web()
+                          apilog=apif.read_text()
+                          # Only display real log lines; do not expose local paths.
+                          alines=[l for l in apilog.splitlines() if ('Uvicorn running' in l or 'Application startup complete' in l or 'Waiting for application startup' in l or 'GET /health' in l)]
+                          wlines=[l.strip() for l in webf.read_text().splitlines() if 'VITE' in l or 'Local:' in l or 'vite --host' in l]
+                          with sync_playwright() as pw:
+                              browser=pw.chromium.launch(headless=True,args=['--no-sandbox'])
+                              ctx=browser.new_context(viewport={'width':W,'height':H},record_video_dir=str(OUT/'recordings'),record_video_size={'width':W,'height':H},locale='fr-FR',accept_downloads=True)
+                              ctx.add_init_script(CURSOR)
+                              page=ctx.new_page()
+                              try:run(page,health,'\n'.join(alines),'\n'.join(wlines))
+                              finally:
+                                  video=page.video
+                                  ctx.close()
+                                  if video:video.save_as(OUT/'TileVision-Demo.webm')
+                                  browser.close()
+                      finally:
+                          for p in (frontend,api):
+                              p.terminate()
+                          for p in (frontend,api):
+                              try:p.wait(8)
+                              except subprocess.TimeoutExpired:p.kill()
+              assert (OUT/'TileVision-Demo.webm').exists()
+          if __name__=='__main__':main()
+          PYCODE
+          python /tmp/record_tilevision_demo.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tilevision-live-demo
+          path: |
+            demo-output/TileVision-Demo.webm
+            demo-output/chapters.json
+            demo-output/api.log
+            demo-output/frontend.log
+          if-no-files-found: error
+          retention-days: 7
