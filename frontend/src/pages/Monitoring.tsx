@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import {ArrowUpRight} from 'lucide-react'
+import {ArrowUpRight, ScanLine, Clock3} from 'lucide-react'
 import {ResponsiveContainer,BarChart,Bar,PieChart,Pie,Cell,XAxis,YAxis,Tooltip,CartesianGrid} from 'recharts'
 import {classes,colors,labels,type Statistics,type Row,type Label} from '../types'
 import {percent,stamp} from '../services/api'
@@ -13,18 +13,18 @@ export function Dashboard(){
     <Heading tag="Suivi des inspections" title="Tableau de bord"><Start title="Nouvelle inspection"/></Heading>
     {!s.total?<div className="card empty">Aucune inspection enregistrée. Les statistiques apparaîtront après la première analyse.</div>:<>
       <div className="grid kpis">
-        <div className="card"><span>Inspections réalisées</span><strong>{s.total}</strong></div>
-        {classes.map(k=><a className="card" key={k} href={"#historique/"+k} title={"Voir les inspections · "+labels[k]}><Badge value={k}/><strong>{s.counts[k]} <ArrowUpRight size={16}/></strong></a>)}
+        <div className="card kpi-total"><span>Inspections réalisées <ScanLine size={18} aria-hidden="true"/></span><strong>{s.total}</strong><small>Historique local</small></div>
+        {classes.map(k=><a className={'card kpi-class '+k} key={k} href={"#historique/"+k} title={"Voir les inspections · "+labels[k]}><Badge value={k}/><strong>{s.counts[k]} <ArrowUpRight size={16}/></strong><small>{percent(s.counts[k]/s.total)} des inspections</small></a>)}
       </div>
       <div className="grid charts">
         <section className="card">
-          <h2>Distribution des classes</h2>
-          <ResponsiveContainer width="100%" height={214}>
+          <h2>Distribution des prédictions</h2>
+          <div className="donut-wrap"><div className="donut-center" aria-hidden="true"><strong>{s.total}</strong><span>inspections</span></div><ResponsiveContainer width="100%" height={214}>
             <PieChart><Pie data={distribution} dataKey="value" innerRadius={74} outerRadius={92} paddingAngle={2} isAnimationActive={false}>
               {distribution.map(c=><Cell key={c.name} fill={c.color}/>)}
             </Pie><Tooltip cursor={{fill:"var(--paper)"}} contentStyle={{border:"1px solid var(--line)",borderRadius:10}}/></PieChart>
-          </ResponsiveContainer>
-          {classes.map(k=><div className="paired" key={k}><span className={'key '+k}>{labels[k]}</span><b>{percent(s.counts[k]/s.total)}</b></div>)}
+          </ResponsiveContainer></div>
+          {classes.map(k=><div className="paired" key={k}><span className={'key '+k}>{labels[k]}</span><b>{s.counts[k]} · {percent(s.counts[k]/s.total)}</b></div>)}
         </section>
         <section className="card">
           <h2>Inspections par jour actif</h2>
@@ -36,7 +36,7 @@ export function Dashboard(){
               <Bar dataKey="count" name="Inspections" maxBarSize={46} fill="var(--accent)" radius={[6,6,0,0]} isAnimationActive={false}/><Tooltip cursor={{fill:"var(--paper)"}} contentStyle={{border:"1px solid var(--line)",borderRadius:10}}/>
             </BarChart>
           </ResponsiveContainer>
-          <div className="paired"><span>Temps de traitement moyen</span><b>{s.average_ms?.toFixed(1).replace('.',',')} ms</b></div>
+          <div className="paired timing"><span><Clock3 size={16} aria-hidden="true"/> Temps de traitement moyen</span><b>{s.average_ms?.toFixed(1).replace('.',',')} ms</b></div>
         </section>
       </div>
       <p className="caption">Les compteurs portent sur les prédictions enregistrées, y compris les inspections répétées d’une même pièce.</p>
@@ -66,13 +66,13 @@ export function Log({initial}:{initial?:string}){
       </div>
       {search&&<button className="clear" onClick={()=>{filter({q:'',label:'',start:'',end:''});go(0)}}>Effacer les filtres</button>}
       {!data?pending:!data.total?<div className="empty">{search?'Aucune inspection pour ces critères.':'Aucune inspection enregistrée.'}</div>:<>
-        <div className="table"><table>
+        <div className="table" tabIndex={0} aria-label="Liste des inspections"><table>
           <thead><tr>{['Image','Date et heure','Classe','Confiance','Durée','Avis','Détail'].map(t=><th key={t}>{t}</th>)}</tr></thead>
           <tbody>{data.items.map(r=><tr key={r.id}>
             <td><a href={'#resultats/'+r.id}>{r.filename}</a></td><td>{stamp(r.created_at)}</td>
             <td><Badge value={r.predicted_class}/></td><td>{percent(r.confidence)}</td>
             <td>{r.total_processing_time_ms.toFixed(1).replace('.',',')} ms</td>
-            <td>{r.feedback_status?(r.feedback_status==='correct'?'Validée':'Corrigée'):'—'}</td>
+            <td>{r.feedback_status?<span className={'review-state '+r.feedback_status}>{r.feedback_status==='correct'?'Validée':'Corrigée'}</span>:'—'}</td>
             <td><a aria-label={'Détail '+r.id} href={'#resultats/'+r.id}><ArrowUpRight size={18}/></a></td>
           </tr>)}</tbody>
         </table></div>

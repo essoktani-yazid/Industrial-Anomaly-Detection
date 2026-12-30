@@ -1,0 +1,240 @@
+/* Light workspace: functional hierarchy and responsive layouts on top of shared tokens. */
+body { font-size:15px; background:var(--paper) }
+.shell { width:min(1280px, calc(100% - 72px)) }
+main.shell { padding:34px 0 52px; outline:none }
+header { box-shadow:0 2px 12px rgba(9,36,75,.03) }
+.topbar { min-height:78px; gap:22px }
+.brand { font-size:22px; gap:10px; letter-spacing:-.05em }
+.brand-ai { color:var(--accent) }
+.mark { width:37px; height:37px; display:grid; place-items:center; padding:0; background:var(--accent); color:#fff; border:0; border-radius:11px }
+.mark::before { display:none }
+nav { align-self:center; gap:4px; align-items:center }
+nav a { display:flex; align-items:center; justify-content:center; gap:7px; min-height:43px; padding:0 11px; border-radius:9px; font-size:13px }
+nav a:hover { background:var(--paper) }
+nav a[aria-current] { background:var(--soft); color:var(--accent) }
+nav a[aria-current]::after { display:none }
+.health { border:1px solid var(--line); border-radius:8px; padding:7px 10px; font-size:12px }
+.health.on { background:#f0fdf4; border-color:#bbf7d0; color:#166534 }
+.health.on i { background:#15803d; box-shadow:none }
+.skip-link { position:absolute; left:15px; top:12px; z-index:10; padding:10px 16px; background:#fff; border:2px solid var(--accent); border-radius:8px; transform:translateY(-160%) }
+.skip-link:focus { transform:none }
+.heading { margin:4px 0 24px }
+.kicker { color:var(--accent); letter-spacing:.055em; font-size:12px; margin-bottom:9px }
+h1 { font-size:clamp(28px,3vw,39px); letter-spacing:-.04em }
+h2 { font-size:21px; letter-spacing:-.025em }
+.card { padding:26px; min-width:0 }
+.card h2 { font-size:19px; margin-bottom:18px }
+.card h2>svg { color:var(--accent); margin-right:8px }
+.grid { gap:20px }
+button,.btn { min-height:44px }
+.btn.secondary { background:var(--surface); color:var(--accent); border-color:var(--line) }
+.btn.secondary:hover { border-color:var(--accent); background:var(--soft) }
+.notice { display:flex; align-items:flex-start; gap:12px; padding:13px 16px; border:1px solid #f3d49e; border-radius:10px; background:#fffaf0; color:#713f12 }
+.notice svg { margin-top:2px }
+.notice a { color:#075aa8; text-decoration:underline; text-underline-offset:2px }
+[role=alert] { border:1px solid var(--critical-line); border-radius:10px; background:var(--critical-bg); color:var(--critical) }
+.empty { border:1px dashed var(--line); border-radius:var(--radius); background:var(--surface); padding:24px }
+
+.hero { position:relative; padding:42px; gap:5%; background:linear-gradient(117deg,#fff 45%,#ecf4fc 100%); border-color:#cbdff3 }
+.intro .kicker { color:var(--accent); margin-bottom:15px }
+.intro .kicker::before { width:24px }
+.hero h1 { max-width:17ch; font-size:clamp(32px,3.8vw,52px); line-height:1.08; letter-spacing:-.05em; text-wrap:initial }
+.hero p { color:var(--body); max-width:46ch; margin:20px 0 26px }
+.hero-actions { display:flex; gap:10px; flex-wrap:wrap }
+.hero .btn { padding:11px 15px; gap:8px; min-height:46px }
+.scope { min-width:0; padding:12px; border:1px solid #cbdff3; border-radius:13px; background:var(--surface) }
+.scope .compare { height:318px; background:#eef2f6 }
+.scope figcaption { margin:10px 3px 0 }
+.examples { margin:32px 0 15px }
+.example { padding:14px; min-height:119px; gap:16px }
+.example img { width:31%; height:92px }
+.example:hover { box-shadow:0 4px 14px rgba(9,36,75,.08) }
+.example p { padding-right:10px }
+
+.inspection-grid { align-items:stretch }
+.import-card,.preview-card { display:flex; flex-direction:column }
+.import-card .drop { flex:1; min-height:240px; background:#f7faff; border:1px dashed #83afd6; gap:9px }
+.drop svg { color:var(--accent); width:42px; height:42px; background:var(--soft); padding:10px; border-radius:12px }
+.drop strong { font-size:17px }
+.samples a { border:1px solid var(--line); border-radius:10px; padding:7px; background:var(--surface) }
+.samples a:hover { border-color:var(--accent); background:var(--soft) }
+.samples a:hover img { outline:0 }
+.samples img { height:86px }
+.preview-card .preview { flex:1; min-height:285px; margin-bottom:13px; background:#f4f7fa }
+.preview-card .caption { margin:0 0 14px }
+.preview-card small { margin-top:12px }
+.preview-card .wide { margin-top:auto }
+.diagnosis-grid { grid-template-columns:minmax(0,1.22fr) minmax(0,1fr); align-items:start }
+.visual-card h2 { margin-bottom:4px }
+.file-caption { margin:0 0 14px; font-size:13px; overflow-wrap:anywhere; color:var(--meta) }
+.evidence-tools { display:flex; flex-wrap:wrap; gap:5px; padding:4px; margin-bottom:14px; border:1px solid var(--line); border-radius:10px; background:var(--paper); width:fit-content; max-width:100% }
+.evidence-tools button { padding:7px 10px; min-height:36px; background:transparent; color:var(--body); border:0; box-shadow:none; font-size:12px }
+.evidence-tools button[aria-pressed=true] { color:var(--accent); background:var(--surface); box-shadow:var(--shadow) }
+.evidence-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+.evidence-pair figure { margin:0; min-width:0 }
+.evidence-image { height:308px; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#eef2f6; display:grid; place-items:center }
+.evidence-image img { display:block; width:100%; height:100%; min-height:0; object-fit:contain }
+.evidence-pair figcaption { display:block; width:100%; text-align:center; color:var(--body); font-weight:600; margin-top:8px }
+.visual-card .compare { height:340px }
+.prediction-block { border:1px solid var(--stroke); background:var(--tint); padding:16px; border-radius:12px }
+.prediction-block .badge { background:var(--surface); font-size:13px }
+.prediction-block .score { margin:12px 0 9px; gap:8px }
+.prediction-block .score strong { font-size:clamp(25px,3vw,38px); color:var(--status) }
+.prediction-block .track { background:#fff; height:7px }
+.prediction-block .track div { background:var(--status); height:7px }
+.verdict h3 { margin:19px 0 6px }
+.verdict p { margin:14px 0; font-size:14px }
+.verdict .warning { border:1px solid #f3d49e; border-radius:8px; background:#fffaf0; color:#713f12 }
+.review { display:flex; align-items:center; gap:12px; padding:20px; }
+.review-header { margin-right:auto; flex:1 1 180px }
+.review-header small { margin:4px 0 0; font-size:12px }
+.review-input { min-width:0 }
+
+.kpis { background:transparent; border:0; padding:0; box-shadow:none; gap:14px }
+.kpis .card { border:1px solid var(--line); border-radius:13px; background:var(--surface); padding:19px 21px; box-shadow:var(--shadow) }
+.kpis .card+.card { border-left:1px solid var(--line) }
+.kpis .card:first-child { border-top:3px solid var(--accent) }
+.kpis .kpi-class { border-top:3px solid var(--status) }
+.kpis .card span { min-height:0 }
+.kpis .kpi-total>span { display:flex; justify-content:space-between }
+.kpis strong { display:flex; align-items:center; justify-content:space-between; font-size:36px; margin-top:15px }
+.kpis small { margin-top:9px; font-size:12px }
+.kpi-class:hover { border-color:var(--status); background:var(--tint) }
+.charts { grid-template-columns:minmax(0, .95fr) minmax(0, 1.35fr); margin-top:20px }
+.donut-wrap { position:relative }
+.donut-center { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; pointer-events:none }
+.donut-center strong { font-size:32px; line-height:1.1 }
+.donut-center span { font-size:12px; color:var(--meta) }
+.charts .paired { padding-top:9px; border-top:1px solid var(--line) }
+.charts .timing { margin-top:14px; padding:14px 12px; border:0; border-radius:9px; background:var(--soft) }
+
+.log .filters { padding:15px; margin-bottom:20px; background:var(--paper); border-radius:10px; border:1px solid var(--line) }
+.filters label { color:var(--ink); font-size:12px }
+.log .table { border:1px solid var(--line); border-radius:10px }
+.log th { background:var(--soft); color:var(--ink); letter-spacing:.02em; font-size:11px }
+.log td { padding:15px 12px }
+.log tbody tr:last-child td { border-bottom:0 }
+.review-state { color:var(--body); border-radius:6px; padding:4px 7px; font-size:12px; background:var(--grid) }
+.review-state.correct { color:var(--normal); background:var(--normal-bg) }
+.review-state.incorrect { color:var(--superficial); background:var(--superficial-bg) }
+.log .table:focus-visible { outline-offset:2px }
+
+.model .heading { margin-bottom:16px }
+.model .lab-context { margin:0 0 12px; gap:8px; font-size:13px; flex-wrap:wrap }
+.model .lab-kpis .card { border-top:3px solid #c9ddf1 }
+.model .lab-kpis .card:first-child { border-top-color:var(--accent) }
+.model .lab-kpis .metric-title { font-size:13px; font-weight:600; color:var(--body) }
+.model .lab-kpis strong { color:var(--ink); margin:9px 0 0; display:block; font-size:clamp(23px,2.4vw,33px) }
+.model .lab-kpis .main-note { margin:7px 0 0; line-height:1.4 }
+.model .reference { border-top:1px solid var(--line); padding-top:9px; margin-top:10px; justify-content:space-between; min-height:0; gap:3px 10px }
+.model .lab-nav { display:flex; width:fit-content; max-width:100%; padding:5px; border:1px solid var(--line); border-radius:12px; gap:3px; margin:22px 0 14px; background:var(--surface) }
+.model .lab-nav button[aria-pressed=true] { background:var(--soft); color:var(--accent) }
+.model .lab-panel { padding:25px; }
+.model .lab-summary { align-self:stretch; display:flex; flex-direction:column; gap:12px; border:0; padding:0 }
+.lab-summary article { padding:15px; background:var(--paper); border:1px solid var(--line); border-radius:10px }
+.lab-summary article+article { margin:0; padding:15px; border-top:1px solid var(--line) }
+.model .matrix button { min-height:48px; font-size:15px; border-radius:7px }
+.model .matrix .hit { color:var(--accent); background:#dcecfb }
+.model .matrix .miss { color:var(--superficial); background:#fff0d7 }
+.model .matrix button[aria-pressed=true] { outline:2px solid var(--accent); outline-offset:-2px }
+.model .cell-readout { border:1px solid var(--line); background:var(--soft) }
+.model .lab-notes { margin-top:20px; padding:21px 25px }
+.model .lab-notes h2 { margin:0 0 6px }
+.model .lab-notes details:last-of-type { border-bottom:0 }
+.play-result { background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:14px }
+.play-intro { border:1px dashed var(--line); border-radius:10px; padding:18px }
+.model .lab-drop svg { padding:9px }
+.model .lab-score { grid-template-columns:minmax(86px,128px) minmax(20px,1fr) max-content }
+.model .lab-score b { min-width:55px }
+@media(max-width:1280px){
+  .shell { width:calc(100% - 48px) }
+  .topbar { gap:14px }
+  nav a { gap:5px; padding-inline:8px }
+  .hero { padding:32px }
+  .hero h1 { font-size:clamp(32px,4.2vw,47px) }
+}
+@media(max-width:1080px){
+  .topbar { flex-wrap:wrap; padding-top:12px; gap:7px; justify-content:space-between }
+  nav { order:3; align-self:auto; width:100%; justify-content:space-between; padding-bottom:10px }
+  nav a { font-size:13px; flex:1; padding-inline:7px }
+  .hero { gap:20px }
+  .kpis .card { padding:16px }
+}
+@media(max-width:960px){
+  .shell { width:calc(100% - 36px) }
+  .columns,.charts,.diagnosis-grid { grid-template-columns:minmax(0,1fr) }
+  .hero { padding:24px }
+  .hero h1 { font-size:36px }
+  .scope .compare { height:280px }
+  .example { align-items:flex-start; flex-direction:column; min-height:0 }
+  .example img { width:100%; height:103px }
+  .kpis { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .kpis .card:nth-child(3) { border-left:1px solid var(--line) }
+}
+@media(max-width:720px){
+  .shell { width:calc(100% - 28px) }
+  main.shell { padding:24px 0 32px }
+  .topbar { gap:8px }
+  .brand { font-size:20px }
+  .mark { width:32px; height:32px; border-radius:9px }
+  .health { padding:6px 8px }
+  nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px }
+  nav a { font-size:12px; gap:5px; min-height:40px; padding:4px; white-space:normal; text-align:center; line-height:1.2 }
+  nav a svg { width:14px; height:14px }
+  .hero { grid-template-columns:1fr; padding:22px 18px 18px; gap:16px }
+  .hero h1 { font-size:clamp(27px,7.5vw,37px); max-width:none }
+  .hero p { margin:15px 0 19px }
+  .hero-actions { flex-direction:column; gap:7px }
+  .hero .btn { margin:0 }
+  .scope { padding:8px }
+  .scope .compare { height:232px }
+  .three { grid-template-columns:1fr; gap:12px }
+  .example { flex-direction:row; align-items:center; padding:12px }
+  .example img { width:30%; height:80px }
+  .card { padding:17px }
+  .heading { margin-bottom:18px }
+  .import-card .drop { min-height:215px }
+  .preview-card .preview { min-height:220px }
+  .evidence-tools { width:100% }
+  .evidence-tools button { flex:1; padding:6px 4px; font-size:11px }
+  .evidence-image { height:210px }
+  .evidence-pair { gap:7px }
+  .evidence-pair figcaption { font-size:11px }
+  .visual-card .compare { height:260px }
+  .prediction-block { padding:12px }
+  .review { padding:16px }
+  .review-header { flex-basis:100% }
+  .review input { min-width:0 }
+  .kpis { gap:9px; padding:0 }
+  .kpis .card { padding:12px }
+  .kpis strong { font-size:28px; margin-top:10px }
+  .kpis small { font-size:11px; line-height:1.4 }
+  .kpis .badge { white-space:normal; font-size:11px }
+  .kpis .kpi-total svg { display:none }
+  .log .filters { padding:11px }
+  .log .table { padding:0 10px }
+  .log td { padding:4px 0 }
+  .model .lab-kpis .metric-title { min-height:0; font-size:12px }
+  .model .lab-kpis strong { font-size:22px }
+  .model .lab-kpis .main-note { font-size:10px }
+  .model .lab-nav { display:grid; grid-template-columns:1fr 1fr; width:100%; margin:17px 0 12px }
+  .model .lab-panel { padding:15px }
+  .model .matrix button { font-size:12px; min-height:42px }
+  .model .lab-notes { padding:16px }
+  .model .lab-score { grid-template-columns:minmax(92px,110px) minmax(18px,1fr) max-content; gap:5px; font-size:11px }
+  .model .lab-score b { min-width:49px }
+}
+@media(max-width:360px){
+  .shell { width:calc(100% - 22px) }
+  nav a { font-size:11px }
+  nav a svg { display:none }
+  .card { padding:14px }
+  .kpis .card { padding:10px }
+  .model .lab-kpis strong { font-size:18px }
+  .model .reference { gap:3px }
+  .evidence-image { height:175px }
+  .prediction-block .score strong { font-size:25px }
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; transition-duration:.01ms!important }
+}
