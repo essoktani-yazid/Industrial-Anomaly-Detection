@@ -1,0 +1,38 @@
+# Protocole scientifique v2 — séparation par groupes visuels
+
+Ce dossier documente une correction scientifique indépendante de la livraison initiale. Les artefacts de l'application historique restent inchangés jusqu'à validation du candidat et des livrables actualisés.
+
+## Résultat vérifié du partitionnement
+
+Les 1 344 JPEG ont été relus; les 1 344 masques PNG sont exclus. Les images ont été regroupées avant l'entraînement et avant le partitionnement, par composantes connexes de paires similaires. Seuils fixés à partir du diagnostic précédent : Pearson > 0,99 à 32 × 32, puis > 0,50 sur résidus haute fréquence à 224 × 224; les pixels exactement identiques sont également groupés. Les identifiants physiques de pièces ou de lots restent inconnus.
+
+| Partition | Normal | Superficiel | Critique | Total |
+|---|---:|---:|---:|---:|
+| Train | 680 | 176 | 101 | 957 |
+| Validation | 136 | 37 | 20 | 193 |
+| Test | 136 | 37 | 21 | 194 |
+
+- 1 167 groupes; plus grand groupe : 5 images.
+- 208 paires signalées (948 candidates à basse résolution).
+- **0 paire signalée et 0 groupe traversent les partitions.**
+- Les fichiers de [preuve](protocol/) contiennent les empreintes et la répartition. Les six catégories sources sont présentes dans les trois partitions.
+- Ce nouveau test n'est pas directement comparable au précédent : la partition a changé.
+
+## Entraînement
+
+Comparer le CNN entraîné de zéro et ResNet-18 affiné, **avec la même entropie croisée pondérée et label smoothing 0,03**, poids calculés uniquement sur le train. Les classes sont toutes prises en compte dans le macro-F1. Les architectures, optimisations et initialisations diffèrent, donc ce n'est pas une ablation causale isolée.
+
+Les graines d'entraînement prédéfinies sont 42, 123 et 2027. La partition reste fixe (graine 42), et les checkpoints sont sélectionnés par macro-F1 de validation, puis rappel critique et perte. Le candidat de déploiement est **la graine 42**, désignée a priori. La température softmax est sélectionnée sur validation uniquement, puis NLL, Brier et ECE sont évalués sur test.
+
+Commandes depuis la racine, avec les dépendances installées :
+
+```bash
+for seed in 42 123 2027; do
+  python -m scripts.train_grouped --seed "$seed" --output ".local-training/seed-$seed"
+done
+python -m scripts.aggregate_grouped --runs .local-training --output experiments/grouped-v2
+```
+
+Les scores chiffrés, poids du candidat et graphiques ne sont publiés qu'après les trois exécutions et leur vérification. Voir `RESULTS.md` lorsqu'il sera généré. Les contrôles reproduisent les matrices et indicateurs à partir des prédictions, et vérifient les empreintes des poids et de la partition.
+
+Le code de production et le rapport historique ne doivent pas être interprétés comme utilisant ces futurs poids avant promotion. Toute évolution des résultats doit être reportée dans les captures, le PDF et la présentation.
