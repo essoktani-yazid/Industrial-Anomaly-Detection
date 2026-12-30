@@ -374,14 +374,16 @@ def train_baseline_model(
     device: torch.device,
     class_names: list[str],
     epochs: int = 16,
+    class_weights_tensor: torch.Tensor | None = None,
 ) -> tuple[nn.Module, dict[str, list[float]], dict[str, Any]]:
-    """Entraîne le modèle de référence (BaselineCNN) sans pondération ni Transfer Learning."""
+    """Entraîne de zéro; pondération optionnelle pour le protocole groupé."""
     print("\n" + "=" * 70)
     print("ENTRAÎNEMENT DU MODÈLE DE RÉFÉRENCE : BaselineCNN (from scratch)")
     print("=" * 70)
 
     model = build_model("baseline_cnn", num_classes=len(class_names), dropout=0.35).to(device)
-    criterion = nn.CrossEntropyLoss()
+    criterion = nn.CrossEntropyLoss(weight=class_weights_tensor.to(device) if class_weights_tensor is not None else None,
+                                    label_smoothing=0.03 if class_weights_tensor is not None else 0.0)
     optimizer = torch.optim.Adam(model.parameters(), lr=1e-3, weight_decay=1e-4)
 
     history: dict[str, list[float]] = {
@@ -392,6 +394,7 @@ def train_baseline_model(
         "val_macro_f1": [],
     }
     best_score = -1.0
+    best_tuple = (-1., -1., float("-inf"))
     best_state: dict[str, torch.Tensor] | None = None
     best_epoch = 0
 
@@ -421,7 +424,9 @@ def train_baseline_model(
         history["val_macro_f1"].append(val_res["macro_f1"])
 
         score = val_res["macro_f1"]
-        if score > best_score:
+        candidate = (score, val_res["critical_recall"], -val_res["loss"])
+        if (candidate > best_tuple if class_weights_tensor is not None else score > best_score):
+            best_tuple = candidate
             best_score = score
             best_epoch = epoch
             best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
@@ -448,6 +453,7 @@ def train_improved_model(
     class_names: list[str],
     warmup_epochs: int = 4,
     finetune_epochs: int = 20,
+    freeze_batchnorm: bool = False,
 ) -> tuple[nn.Module, dict[str, list[float]], dict[str, Any]]:
     """
     Entraîne le modèle amélioré (ResNet-18 pré-entraîné ImageNet) en deux phases :
@@ -491,6 +497,10 @@ def train_improved_model(
 
     for epoch in range(1, warmup_epochs + 1):
         model.train()
+        if freeze_batchnorm:
+            for module in model.modules():
+                if isinstance(module, nn.modules.batchnorm._BatchNorm):
+                    module.eval()
         run_loss, correct, total = 0.0, 0, 0
         for images, labels in train_loader:
             images, labels = images.to(device), labels.to(device)

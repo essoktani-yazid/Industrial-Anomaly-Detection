@@ -1,0 +1,13 @@
+{
+  "coarse_pairs": 948,
+  "flagged_pairs": 208,
+  "unique_decoded": 1344,
+  "groups": 1167,
+  "largest_group": 5,
+  "split_seed": 42,
+  "cross_partition_flagged_pairs": 0,
+  "coarse_threshold": 0.99,
+  "detail_threshold": 0.5,
+  "method": "stratified_group_7fold_5_1_1",
+  "scope": "Visual groups are not verified physical tile or lot IDs"
+}
