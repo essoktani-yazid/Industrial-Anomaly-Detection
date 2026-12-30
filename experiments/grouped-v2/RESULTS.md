@@ -23,4 +23,16 @@ Ces groupes ne sont pas des identifiants de pièces physiques.
 La température est ajustée exclusivement sur les logits de validation. ECE (15 intervalles), NLL et Brier sont disponibles par graine.
 Un score calibré sur ce corpus ne prouve pas sa calibration sur des lots externes.
 
+## Cas concrets du candidat (graine 42)
+
+Les trois images exportées sont des exemples du jeu de test, et non une sélection de prédictions nécessairement correctes. Le fichier `candidate/results/predictions.csv` conserve les résultats authentiques.
+
+| Image | Classe réelle | Prédiction ResNet-18 | Probabilité calibrée |
+|---|---|---|---:|
+| exemple_1.jpg | Défaut critique | Défaut critique | 99,90 % |
+| exemple_2.jpg | État normal | Défaut superficiel | 99,99 % |
+| exemple_3.jpg | Défaut superficiel | Défaut superficiel | 100,00 % (arrondi) |
+
+L'image normale mal classée constitue un faux positif avec confiance élevée, malgré une amélioration de l'ECE globale. La calibration n'élimine donc pas les erreurs individuelles. Le test d'intégration doit reproduire ces prédictions enregistrées, pas présupposer l'exactitude de toutes les images.
+
 Le candidat et les checkpoints d'origine sont séparés. Ne remplacer la livraison historique qu'après validation de la nouvelle intégration et régénération de ses livrables.
