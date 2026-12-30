@@ -6,6 +6,10 @@ TileVision AI helps an operator review a photograph, compare three candidate lab
 
 [Compliance audit in French](docs/audit.md) · [Validation log](docs/validation.txt) · [Video](docs/video_demo.webm) · [Scientific report source](docs/rapport.html) · [Presentation source](scripts/slides.py) · [Demonstration guide](docs/script_video_demo.md) · [Test-set audit](results/audit.json)
 
+## Scientific improvement protocol
+
+The [grouped, multi-seed experiment](experiments/grouped-v2/README.md) separates similar views before splitting, uses a weighted reference CNN, and records three training seeds with validation-only temperature fitting. The application and its historical evaluation below remain unchanged until the new candidate is validated and promoted.
+
 ## Application screenshots
 
 The captures below show the current React build and its implemented workflows. Each screenshot is stored in `docs/screenshots/`.
@@ -61,7 +65,7 @@ For the assessed version extract the submission archive and open `TileVisionAI_P
 Alternatively, clone a published revision and run commands from the project root.
 
 ```bash
-git clone https://github.com/ImaneMekkaoui1/Industrial-Anomaly-Detection.git
+git clone https://github.com/essoktani-yazid/Industrial-Anomaly-Detection.git
 cd Industrial-Anomaly-Detection
 ```
 
