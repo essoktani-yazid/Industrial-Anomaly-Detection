@@ -8,7 +8,14 @@ TileVision AI helps an operator review a photograph, compare three candidate lab
 
 ## Scientific improvement protocol
 
-The [grouped, multi-seed experiment](experiments/grouped-v2/README.md) separates similar views before splitting, uses a weighted reference CNN, and records three training seeds with validation-only temperature fitting. The application and its historical evaluation below remain unchanged until the new candidate is validated and promoted.
+The [grouped, multi-seed experiment](experiments/grouped-v2/README.md) is complete. See the [verified results](experiments/grouped-v2/RESULTS.md), [per-seed metrics](experiments/grouped-v2/seed_metrics.csv) and [aggregate](experiments/grouped-v2/aggregate.json). All three runs in the [training workflow](https://github.com/essoktani-yazid/Industrial-Anomaly-Detection/actions/runs/52768409457) succeeded, and the frozen manifest and checkpoint hashes were verified before publication.
+
+| Model | Test accuracy (mean ± sample SD) | Macro-F1 (mean ± sample SD) | Critical recall (mean ± sample SD) |
+|---|---:|---:|---:|
+| Weighted reference CNN | 37.97% ± 20.02 pp | 26.50% ± 7.87 pp | 19.05% ± 9.53 pp |
+| Fine-tuned ResNet-18 | 97.25% ± 2.14 pp | 96.06% ± 2.76 pp | 90.48% ± 4.77 pp |
+
+The predeclared seed-42 candidate has test accuracy 97.94%, macro-F1 96.63%, critical recall 90.48% (19/21), and ECE reduced from 5.96% to 1.71% with validation-only temperature fitting. The three seeds share one 194-image test set; variability is across training seeds, not independent datasets. Visual groups do not establish physical part/lot independence. The historical results below are for a different split and must not be directly compared with these scores. Launch the verified candidate explicitly with the commands in the experiment README; the historical default and deliverables remain separate until integration and documentation are finalized.
 
 ## Application screenshots
 
