@@ -97,14 +97,17 @@ def capture_views(client, page):
     shot("10-comparaison")
 
     nav("Inspection")
+    expect(page.locator(".drop:not(.lab-drop)")).to_be_visible()
     page.locator("input[type=file]").set_input_files(dict(name="illisible.jpg", mimeType="image/jpeg", buffer=b"corrupt"))
-    page.get_by_text("Lancer l’inspection").click()
+    launch = page.get_by_role("button", name="Lancer l’inspection", exact=True)
+    expect(launch).to_be_enabled()
+    launch.click()
     expect(page.get_by_role("alert")).to_contain_text("HTTP 400")
     shot("11-gestion-erreur")
     assert client.get("/stats").json()["total"] == 3
     page.goto("http://tilevision.test/api/docs")
     expect(page.locator(".opblock-post").filter(has_text="/compare")).to_be_visible()
-    shot("12-api-swagger")
+    page.screenshot(path=OUT / "12-api-swagger.png", animations="disabled")
     print("Live grouped-v2 candidate screenshots captured from the actual frontend and API.")
 
 
