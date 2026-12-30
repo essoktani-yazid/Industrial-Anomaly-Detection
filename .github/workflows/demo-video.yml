@@ -1,4 +1,4 @@
-name: TileVision — vidéo de démonstration fluide
+name: TileVision — démonstration avec interactions humaines
 on:
   push:
     branches: [demo-video]
@@ -25,10 +25,12 @@ jobs:
       - run: python -m pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
       - run: npm --prefix frontend ci
       - run: python -m playwright install --with-deps chromium
+      - name: Install native desktop capture tools
+        run: sudo apt-get update -qq && sudo apt-get install -y xvfb xdotool openbox wmctrl ffmpeg
       - name: Record the actual grouped-v2 application
         run: |
           cat > /tmp/record_tilevision_demo.py <<'PYCODE'
-          import os, json, sys, time, tempfile, subprocess, urllib.request, urllib.error, html
+          import os, json, sys, time, tempfile, subprocess, urllib.request, urllib.error, html, math, random, signal
           from pathlib import Path
           from playwright.sync_api import sync_playwright, expect
           
@@ -55,18 +57,6 @@ jobs:
                   except Exception:pass
                   time.sleep(.4)
               raise RuntimeError('Vite indisponible')
-          CURSOR="""(() => {
-           const init=()=>{
-            if(document.getElementById('demo-pointer'))return;
-            const p=document.createElement('div');
-            p.id='demo-pointer';
-            p.style.cssText='position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;display:none;width:22px;height:30px;filter:drop-shadow(0px 1px 1px #0003)';
-            p.innerHTML='<svg viewBox="0 0 22 30" xmlns="http://www.w3.org/2000/svg"><path d="M1.5 1.5 V24 L7.1 18.5 L12.1 28 L16.2 25.8 L11 16.5 H20.7 Z" fill="#fff" stroke="#172230" stroke-width="1.5" stroke-linejoin="round"/></svg>';
-            document.body.append(p);
-            window.addEventListener('mousemove',e=>{p.style.display='block';p.style.transform='translate('+e.clientX+'px,'+e.clientY+'px)'},true);
-           };
-           if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-          })()"""
           CAPTION="""(line)=>{
            let b=document.getElementById('tv-demo-caption');
            if(!b){
@@ -93,64 +83,147 @@ jobs:
                   t=time.monotonic()-start;chapters.append({'time':round(t,2),'chapter':tag,'caption':line})
                   print(f'{t:6.1f}s {tag} {line}',flush=True)
                   if secs:page.wait_for_timeout(round(secs*1000))
-              pointer=[W*0.58,H*0.34]
-              def move(x,y,seconds=.52):
-                  # Smooth, time-based mouse travel with slight path curvature.
-                  import math
-                  ox,oy=pointer; steps=max(12,int(seconds*45))
+              rng=random.Random(4201)
+              pointer=[W*.58,H*.34]
+              dropdown_events=[]; typing_events=[]
+              def xd(*args):
+                  subprocess.run(['xdotool',*map(str,args)],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+              def sleep(lo,hi=None):
+                  time.sleep(rng.uniform(lo,hi) if hi is not None else lo)
+              def move(x,y,seconds=None):
+                  # Real X11 pointer, with distance-based travel time and slightly asymmetric easing.
+                  x=max(1,min(W-2,x));y=max(1,min(H-2,y))
+                  ox,oy=pointer;distance=math.hypot(x-ox,y-oy)
+                  if seconds is None:seconds=min(.49,max(.16,.14+distance*.00029+rng.uniform(-.035,.045)))
+                  steps=max(8,int(seconds*42));start_move=time.monotonic()
+                  curve=min(12, distance*.018)*rng.uniform(-1,1)
                   for i in range(1,steps+1):
                       u=i/steps; e=u*u*(3-2*u)
                       xx=ox+(x-ox)*e
-                      yy=oy+(y-oy)*e+math.sin(math.pi*u)*min(18,abs(x-ox)*.035)
-                      page.mouse.move(xx,yy)
-                      page.wait_for_timeout(max(7,int(seconds*1000/steps)))
+                      yy=oy+(y-oy)*e+math.sin(math.pi*u)*curve
+                      xd('mousemove',round(xx),round(yy))
+                      remaining=start_move+seconds*u-time.monotonic()
+                      if remaining>0:time.sleep(remaining)
                   pointer[:]=[x,y]
               def scroll(top):
-                  page.evaluate('(top)=>window.scrollTo({top,behavior:"smooth"})',top)
-                  page.wait_for_timeout(620)
-              def click(locator):
+                  top=max(0,min(top,page.evaluate('Math.max(0,document.documentElement.scrollHeight-innerHeight)')))
+                  cur=page.evaluate('window.scrollY')
+                  if abs(cur-top)<12:return
+                  move(W-70,H*.55)
+                  for _ in range(6):
+                      cur=page.evaluate('window.scrollY')
+                      delta=top-cur
+                      if abs(delta)<30:break
+                      # Actual wheel not an instantaneous jump.
+                      ticks=max(1,min(7,round(abs(delta)/100)))
+                      xd('click','--repeat',ticks,'--delay',80,5 if delta>0 else 4)
+                      sleep(.30,.42)
+                      new=page.evaluate('window.scrollY')
+                      if abs(new-cur)<3:break
+                      if abs(new-top)<65:break
+                  sleep(.25,.40)
+              def reveal(locator):
                   locator.wait_for(state='visible')
                   box=locator.bounding_box()
-                  if box is None or box['y'] < 80 or box['y']+box['height'] > H-18:
-                      locator.evaluate('(e)=>e.scrollIntoView({behavior:"smooth",block:"center",inline:"nearest"})')
-                      page.wait_for_timeout(620)
+                  if box and (box['y']<3 or box['y']+box['height']>H-12):
+                      pos=page.evaluate('window.scrollY')+box['y']+box['height']/2-H*.58
+                      scroll(pos)
                       box=locator.bounding_box()
-                  if box:
-                      move(box['x']+box['width']*.52,box['y']+box['height']*.53)
-                      page.wait_for_timeout(100)
-                  locator.click()
-                  page.wait_for_timeout(120)
+                  if box is None or box['y']<0 or box['y']+box['height']>H:
+                      locator.evaluate('(e)=>e.scrollIntoView({behavior:"smooth",block:"center",inline:"nearest"})')
+                      sleep(.5,.65)
+                      box=locator.bounding_box()
+                  assert box is not None, 'Element without bounds'
+                  return box
+              def click(locator,after=True):
+                  box=reveal(locator)
+                  move(box['x']+box['width']*.50+rng.uniform(-2,2),box['y']+box['height']*.50+rng.uniform(-2,2))
+                  sleep(.085,.19)
+                  xd('click',1)
+                  if after:sleep(.12,.24)
               def nav(label):
                   click(page.locator('nav').get_by_text(label,exact=True))
-                  page.wait_for_timeout(250)
+                  sleep(.35,.50)
                   scroll(0)
-              def select(locator, value):
-                  click(locator)
-                  page.wait_for_timeout(140)
-                  locator.select_option(value)
-                  page.wait_for_timeout(230)
+              def select(locator,value):
+                  state=locator.evaluate('(e,v)=>({index:e.selectedIndex,target:Array.from(e.options).findIndex(o=>o.value===v),options:Array.from(e.options).map(o=>o.textContent)})',value)
+                  assert state['target']>=0,state
+                  click(locator,after=False)
+                  sleep(.82,1.10)
+                  dropdown_events.append({'time':round(time.monotonic()-start,3),'options':state['options'],'value':value})
+                  # Use the native menu: the X11 recording includes the actual popup.
+                  try:
+                      subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-f','x11grab','-video_size',f'{W}x{H}','-framerate','5','-i',os.environ['DISPLAY'],'-frames:v','1',str(OUT/f'dropdown-{len(dropdown_events)}.png')],check=True,timeout=6,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+                  except Exception as exc:print('Dropdown QA screenshot:',exc,flush=True)
+                  delta=state['target']-state['index']
+                  for _ in range(abs(delta)):
+                      xd('key','Down' if delta>0 else 'Up')
+                      sleep(.25,.40)
+                  sleep(.36,.50)
+                  xd('key','Return')
+                  sleep(.35,.50)
+                  if locator.input_value()!=value:
+                      # A real keyboard retry if the native widget initially selects another row.
+                      click(locator,after=False);sleep(.50,.70)
+                      xd('key','Home');sleep(.15,.20)
+                      for _ in range(state['target']):
+                          xd('key','Down');sleep(.18,.26)
+                      xd('key','Return');sleep(.30,.45)
+                  expect(locator).to_have_value(value,timeout=3000)
+                  dropdown_events[-1]['confirmed']=locator.input_value()
+                  print('Native dropdown confirmed:',value,flush=True)
               def button(name):
                   return page.get_by_role('button',name=name,exact=True)
+              def type_human(locator):
+                  click(locator)
+                  for ch in 'Contrôle humain : classe réelle vérifée':
+                      page.keyboard.type(ch)
+                      sleep(.055,.14)
+                      if ch in ' :':sleep(.05,.14)
+                  expect(locator).to_have_value('Contrôle humain : classe réelle vérifée')
+                  typing_events.append({'time':round(time.monotonic()-start,3),'stage':'typo','text':locator.input_value()})
+                  sleep(.6,.85)
+                  for _ in range(2):
+                      xd('key','BackSpace')
+                      sleep(.13,.22)
+                  sleep(.15,.28)
+                  for ch in 'iée.':
+                      page.keyboard.type(ch)
+                      sleep(.09,.19)
+                  expect(locator).to_have_value('Contrôle humain : classe réelle vérifiée.')
+                  typing_events.append({'time':round(time.monotonic()-start,3),'stage':'corrected','text':locator.input_value()})
               def choose_file(path=None,bad=False):
-                  with page.expect_file_chooser() as event:
-                      click(page.locator('button.drop:not(.lab-drop)'))
-                  chooser=event.value
-                  if bad:chooser.set_files({'name':'illisible.jpg','mimeType':'image/jpeg','buffer':b'not-a-valid-jpeg'})
-                  else:chooser.set_files(path)
+                  if not bad:
+                      # Choose an actual sample from the visible reference cards using the pointer.
+                      number=path.stem.rsplit('_',1)[-1]
+                      click(page.get_by_text(f'Exemple 0{number}',exact=True))
+                      return
+                  bad_dir=Path.home()/'tilevision-demo';bad_dir.mkdir(exist_ok=True)
+                  badpath=bad_dir/'illisible.jpg';badpath.write_bytes(b'not-a-valid-jpeg')
+                  # Real native file chooser. A real X11 keyboard types the filename path.
+                  click(page.locator('button.drop:not(.lab-drop)'),after=False)
+                  sleep(.85,1.05)
+                  xd('key','ctrl+l');sleep(.22,.35)
+                  xd('type','--clearmodifiers','--delay','22',str(badpath))
+                  sleep(.28,.38);xd('key','Return');sleep(.8,1.0)
+                  broken=page.get_by_text('Aperçu indisponible.',exact=False)
+                  try:
+                      expect(broken).to_be_visible(timeout=1800)
+                  except AssertionError:
+                      # GTK can require a second Enter once the location field accepts the filename.
+                      xd('key','Return');sleep(.65,.85)
+                      expect(broken).to_be_visible(timeout=4000)
               def predict():
                   with page.expect_response(lambda r:r.request.method=='POST' and '/api/predict' in r.url) as resp:
                       click(button('Lancer l’inspection'))
                   return resp.value
-              page.goto(BASE,wait_until='domcontentloaded')
-              expect(page.get_by_text('En ligne',exact=True)).to_be_visible()
-              page.locator('.hero .primary').wait_for(state='visible')
-              page.mouse.move(*pointer)
+              xd('mousemove',round(pointer[0]),round(pointer[1]))
               # Opening stage: actual home, no technical startup or title card.
               page.wait_for_timeout(400)
               cap('01 · ACCUEIL','Présentation de TileVision AI, une application destinée au contrôle qualité des surfaces industrielles.',5)
               click(page.locator('.hero .primary'))
               expect(page.locator('button.drop:not(.lab-drop)')).to_be_visible()
-              cap('02 · IMPORT','Importation d’une image réelle de tuile magnétique pour lancer le contrôle qualité.',4)
+              cap('02 · IMPORT','Sélection d’un échantillon réel de tuile magnétique afin de lancer le contrôle qualité.',4)
               choose_file(CANDIDATE/'samples/exemple_1.jpg')
               expect(page.get_by_alt_text('Image sélectionnée')).to_be_visible()
               cap('02 · APERÇU','Vérification de l’image importée afin de s’assurer que la surface à analyser est bien visible.',6)
@@ -166,18 +239,16 @@ jobs:
               expect(page.get_by_role('slider')).to_be_visible()
               cap('04 · EXPLICABILITÉ','Visualisation Grad-CAM des régions qui influencent la prédiction, sans prétendre segmenter le défaut.',3)
               slider=page.get_by_role('slider')
-              slider.evaluate('(e)=>e.scrollIntoView({behavior:"smooth",block:"center"})')
-              page.wait_for_timeout(620)
-              box=slider.bounding_box()
+              box=reveal(slider)
               if box:
                   y=box['y']+box['height']/2
                   move(box['x']+box['width']*.48,y)
-                  page.mouse.down()
+                  xd('mousedown',1)
                   move(box['x']+box['width']*.85,y,.63)
                   page.wait_for_timeout(600)
                   move(box['x']+box['width']*.15,y,.75)
                   page.wait_for_timeout(500)
-                  move(box['x']+box['width']*.48,y,.55);page.mouse.up()
+                  move(box['x']+box['width']*.48,y,.55);xd('mouseup',1)
               page.wait_for_timeout(1200)
               click(button('Côte à côte'))
               scroll(page.evaluate('document.body.scrollHeight'))
@@ -197,9 +268,8 @@ jobs:
               cap('05 · CORRECTION','Correction de la classe réelle et saisie d’un commentaire pour documenter l’erreur du modèle.',1.5)
               select(page.get_by_label('Avis',exact=True),'incorrect')
               select(page.get_by_label('Classe réelle'),'etat_normal')
-              click(page.get_by_label('Commentaire'))
-              page.get_by_label('Commentaire').press_sequentially('Contrôle humain : classe réelle vérifiée.',delay=38)
-              page.wait_for_timeout(2_500)
+              type_human(page.get_by_label('Commentaire'))
+              page.wait_for_timeout(1_800)
               click(button('Enregistrer'))
               expect(page.get_by_text('Avis enregistré',exact=True)).to_be_visible()
               cap('05 · TRAÇABILITÉ','Conservation de la correction humaine et de la prédiction initiale pour assurer la traçabilité.',3)
@@ -237,8 +307,10 @@ jobs:
               nav('Accueil')
               cap('BILAN','Synthèse : inspection automatisée, interprétation des résultats et contrôle humain indispensable à la décision.',5)
               page.wait_for_timeout(800)
+              assert len(dropdown_events)==3 and all(e.get('confirmed')==e['value'] for e in dropdown_events)
+              assert [e['stage'] for e in typing_events]==['typo','corrected']
               elapsed=time.monotonic()-start
-              (OUT/'chapters.json').write_text(json.dumps({'duration_seconds':elapsed,'chapters':chapters,'health':health,'prediction':{'status':response.status,'confidence_shown':score},'second_status':response2.status,'error_status':bad.status,'inspections':2},ensure_ascii=False,indent=2))
+              (OUT/'chapters.json').write_text(json.dumps({'duration_seconds':elapsed,'chapters':chapters,'health':health,'prediction':{'status':response.status,'confidence_shown':score},'second_status':response2.status,'error_status':bad.status,'inspections':2,'dropdown_events':dropdown_events,'typing_events':typing_events},ensure_ascii=False,indent=2))
               print('Recording duration',elapsed,flush=True)
           
           def main():
@@ -263,32 +335,52 @@ jobs:
                           alines=[l for l in apilog.splitlines() if ('Uvicorn running' in l or 'Application startup complete' in l or 'Waiting for application startup' in l or 'GET /health' in l)]
                           wlines=[l.strip() for l in webf.read_text().splitlines() if 'VITE' in l or 'Local:' in l or 'vite --host' in l]
                           with sync_playwright() as pw:
-                              browser=pw.chromium.launch(headless=True,args=['--no-sandbox'])
-                              ctx=browser.new_context(viewport={'width':W,'height':H},record_video_dir=str(OUT/'recordings'),record_video_size={'width':W,'height':H},locale='fr-FR',accept_downloads=True)
-                              ctx.add_init_script(CURSOR)
+                              browser=pw.chromium.launch(headless=False,args=['--no-sandbox','--kiosk','--window-position=0,0',f'--window-size={W},{H}','--disable-infobars','--disable-features=UsePortalFilePicker','--no-first-run'])
+                              ctx=browser.new_context(no_viewport=True,locale='fr-FR',accept_downloads=True)
                               page=ctx.new_page()
-                              try:run(page,health,'\n'.join(alines),'\n'.join(wlines))
-                              finally:
-                                  video=page.video
-                                  ctx.close()
-                                  if video:video.save_as(OUT/'TileVision-Demo.webm')
-                                  browser.close()
+                              page.goto(BASE,wait_until='domcontentloaded')
+                              expect(page.get_by_text('En ligne',exact=True)).to_be_visible()
+                              page.locator('.hero .primary').wait_for(state='visible')
+                              page.bring_to_front()
+                              page.wait_for_timeout(600)
+                              geometry=page.evaluate('({w:innerWidth,h:innerHeight,ow:outerWidth,oh:outerHeight,x:screenX,y:screenY,dpr:devicePixelRatio})')
+                              print('Fullscreen geometry:',geometry,flush=True)
+                              if (geometry['w'],geometry['h'])!=(W,H):
+                                  subprocess.run(['wmctrl','-r',':ACTIVE:','-b','add,fullscreen'],check=True)
+                                  page.wait_for_timeout(700)
+                                  geometry=page.evaluate('({w:innerWidth,h:innerHeight,ow:outerWidth,oh:outerHeight,x:screenX,y:screenY,dpr:devicePixelRatio})')
+                                  print('Fullscreen geometry after WM request:',geometry,flush=True)
+                              assert (geometry['w'],geometry['h'],geometry['dpr'])==(W,H,1),geometry
+                              page.wait_for_timeout(550)
+                              recfile=OUT/'TileVision-Demo.mp4'
+                              with (OUT/'capture.log').open('w') as log:
+                                  recorder=subprocess.Popen(['ffmpeg','-hide_banner','-loglevel','warning','-y','-f','x11grab','-video_size',f'{W}x{H}','-framerate','30','-draw_mouse','1','-i',os.environ['DISPLAY'],'-c:v','libx264','-crf','19','-preset','ultrafast','-threads','2','-pix_fmt','yuv420p','-movflags','+faststart',str(recfile)],stdout=log,stderr=subprocess.STDOUT)
+                                  try:
+                                      time.sleep(.65)
+                                      assert recorder.poll() is None,'Desktop recording did not start'
+                                      run(page,health,'\n'.join(alines),'\n'.join(wlines))
+                                  finally:
+                                      if recorder.poll() is None:recorder.send_signal(signal.SIGINT)
+                                      recorder.wait(timeout=35)
+                                      ctx.close();browser.close()
                       finally:
                           for p in (frontend,api):
                               p.terminate()
                           for p in (frontend,api):
                               try:p.wait(8)
                               except subprocess.TimeoutExpired:p.kill()
-              assert (OUT/'TileVision-Demo.webm').exists()
+              assert (OUT/'TileVision-Demo.mp4').exists()
           if __name__=='__main__':main()
           PYCODE
-          python /tmp/record_tilevision_demo.py
+          xvfb-run -a -s "-screen 0 1600x900x24 -nolisten tcp" bash -c 'openbox >/tmp/tv-openbox.log 2>&1 & sleep 0.7; python /tmp/record_tilevision_demo.py'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: tilevision-live-demo-v2
+          name: tilevision-live-demo-v3
           path: |
-            demo-output/TileVision-Demo.webm
+            demo-output/TileVision-Demo.mp4
+            demo-output/dropdown-*.png
+            demo-output/capture.log
             demo-output/chapters.json
             demo-output/api.log
             demo-output/frontend.log
